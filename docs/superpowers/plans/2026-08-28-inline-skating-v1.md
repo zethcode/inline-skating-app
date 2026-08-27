@@ -111,6 +111,14 @@ bin/
 *.prg.debug.xml
 *.iq
 .venv/
+.superpowers/
+```
+
+Also create the tests directory now, so the `tests` entry in the source path
+resolves on the very first build:
+
+```bash
+mkdir -p tests && touch tests/.gitkeep
 ```
 
 - [ ] **Step 4: Write `manifest.xml`**
@@ -578,7 +586,7 @@ monkeyc -f monkey.jungle -o bin/app-test.prg -y developer_key.der \
 monkeydo bin/app-test.prg venusqmusic -t
 ```
 
-Expected: all 7 tests PASS.
+Expected: all 8 tests PASS.
 
 - [ ] **Step 5: Commit**
 
@@ -1221,6 +1229,8 @@ git commit -m "feat: FIT developer field registration with frozen field IDs"
 **Files:**
 - Create: `source/session/SessionController.mc`
 
+`source/InlineSkateApp.mc` is intentionally untouched here — see step 2.
+
 **Interfaces:**
 - Consumes: `SessionState`, `FitFields`, `Settings`
 - Produces: `class SessionController`
@@ -1349,55 +1359,25 @@ Note the asymmetry in `handle`: only `EV_START` can veto its own transition,
 because session creation is the only step that can fail in a way that must leave
 the state machine where it was.
 
-- [ ] **Step 2: Wire it into the app**
+- [ ] **Step 2: Build**
 
-Replace `source/InlineSkateApp.mc`:
+`source/InlineSkateApp.mc` is deliberately left alone in this task. Wiring the
+controller into the app requires `MainView` and `MainDelegate`, which arrive in
+Task 9, and a task that knowingly commits a tree that does not compile defeats
+its own review gate.
 
-```monkeyc
-import Toybox.Application;
-import Toybox.Lang;
-import Toybox.WatchUi;
-
-class InlineSkateApp extends Application.AppBase {
-
-    private var _controller as SessionController?;
-
-    function initialize() {
-        AppBase.initialize();
-    }
-
-    function onStart(state as Dictionary?) as Void {
-        Settings.reload();
-    }
-
-    function onStop(state as Dictionary?) as Void {
-        var c = _controller;
-        if (c != null) { c.onAppStop(); }
-    }
-
-    function onSettingsChanged() as Void {
-        Settings.reload();
-        WatchUi.requestUpdate();
-    }
-
-    function getInitialView() as [Views] or [Views, InputDelegates] {
-        var c = new SessionController();
-        _controller = c;
-        var view = new MainView(c);
-        return [view, new MainDelegate(c, view)] as [Views, InputDelegates];
-    }
-
-    function getController() as SessionController? { return _controller; }
-}
+```bash
+monkeyc -f monkey.jungle -o bin/app.prg -y developer_key.der -d venusqmusic -l 3
 ```
 
-`MainView` and `MainDelegate` arrive in Task 9; this file will not compile until
-then. That is expected — build at the end of Task 9.
+Expected: builds with no errors and no type warnings. `SessionController` is
+unreferenced at this point, which is fine — it is not dead code, it is code
+whose consumer is one task away.
 
 - [ ] **Step 3: Commit**
 
 ```bash
-git add source/session/SessionController.mc source/InlineSkateApp.mc
+git add source/session/SessionController.mc
 git commit -m "feat: session controller wiring the state machine to ActivityRecording"
 ```
 
@@ -1407,6 +1387,7 @@ git commit -m "feat: session controller wiring the state machine to ActivityReco
 
 **Files:**
 - Create: `source/ui/MainView.mc`, `source/ui/MainDelegate.mc`
+- Modify: `source/InlineSkateApp.mc`
 
 **Interfaces:**
 - Consumes: `SessionController`, `LayoutGeometry.Grid`, `Format`, `Settings`
@@ -1606,7 +1587,53 @@ class DiscardConfirmationDelegate extends WatchUi.ConfirmationDelegate {
 `never lose a recording` rule made concrete: a dismissed dialog, a timeout, or a
 mis-press all save.
 
-- [ ] **Step 3: Build**
+- [ ] **Step 3: Wire the controller into the app**
+
+Now that both classes exist, replace `source/InlineSkateApp.mc`:
+
+```monkeyc
+import Toybox.Application;
+import Toybox.Lang;
+import Toybox.WatchUi;
+
+class InlineSkateApp extends Application.AppBase {
+
+    private var _controller as SessionController?;
+
+    function initialize() {
+        AppBase.initialize();
+    }
+
+    function onStart(state as Dictionary?) as Void {
+        Settings.reload();
+    }
+
+    function onStop(state as Dictionary?) as Void {
+        var c = _controller;
+        if (c != null) { c.onAppStop(); }
+    }
+
+    function onSettingsChanged() as Void {
+        Settings.reload();
+        WatchUi.requestUpdate();
+    }
+
+    function getInitialView() as [Views] or [Views, InputDelegates] {
+        var c = new SessionController();
+        _controller = c;
+        var view = new MainView(c);
+        return [view, new MainDelegate(c, view)] as [Views, InputDelegates];
+    }
+
+    function getController() as SessionController? { return _controller; }
+}
+```
+
+Exactly one `SessionController` is constructed, in `getInitialView`. Building a
+second one in `onStart` would leave the app holding a controller that is not the
+one owning the live recording session.
+
+- [ ] **Step 4: Build**
 
 ```bash
 monkeyc -f monkey.jungle -o bin/app.prg -y developer_key.der -d venusqmusic -l 3
@@ -1614,7 +1641,7 @@ monkeyc -f monkey.jungle -o bin/app.prg -y developer_key.der -d venusqmusic -l 3
 
 Expected: builds with no errors and no type warnings.
 
-- [ ] **Step 4: Exercise every transition in the simulator**
+- [ ] **Step 5: Exercise every transition in the simulator**
 
 ```bash
 monkeydo bin/app.prg venusqmusic
@@ -1636,15 +1663,15 @@ Walk the full table from spec §6.2 and confirm each:
 Enable simulator activity data playback (**Simulation → Activity Data → Playback**)
 so speed, distance, and heart rate show real values rather than `--`.
 
-- [ ] **Step 5: Verify on the wrist**
+- [ ] **Step 6: Verify on the wrist**
 
 Sideload and repeat step 4's table on the physical watch. Button feel and
 long-press timing cannot be validated in the simulator.
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 7: Commit**
 
 ```bash
-git add source/ui/MainView.mc source/ui/MainDelegate.mc
+git add source/ui/MainView.mc source/ui/MainDelegate.mc source/InlineSkateApp.mc
 git commit -m "feat: data page and input mapping with confirmed discard"
 ```
 
