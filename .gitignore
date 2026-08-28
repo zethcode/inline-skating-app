@@ -1,0 +1,8 @@
+*.pem
+*.der
+bin/
+*.prg
+*.prg.debug.xml
+*.iq
+.venv/
+.superpowers/
