@@ -185,8 +185,8 @@ nothing.
 ```bash
 connectiq                                    # start the simulator
 monkeyc -f monkey.jungle -o bin/app.prg \
-        -y developer_key.der -d venusqmusic -l 3
-monkeydo bin/app.prg venusqmusic
+        -y developer_key.der -d venusqm -l 3
+monkeydo bin/app.prg venusqm
 ```
 
 Or use the VS Code build task, which wires all of this together.
@@ -300,18 +300,18 @@ inline-skating-app/
 
 ```bash
 # Build for the simulator, strict type checking
-monkeyc -f monkey.jungle -o bin/app.prg -y developer_key.der -d venusqmusic -l 3
+monkeyc -f monkey.jungle -o bin/app.prg -y developer_key.der -d venusqm -l 3
 
 # Build the debug-capture variant for data collection (note the jungle file)
 monkeyc -f debug-capture.jungle -o bin/app-capture.prg -y developer_key.der \
-        -d venusqmusic -l 3
+        -d venusqm -l 3
 
 # Build with unit tests compiled in
 monkeyc -f monkey.jungle -o bin/app-test.prg -y developer_key.der \
-        -d venusqmusic -l 3 --unit-test
+        -d venusqm -l 3 --unit-test
 
 # Run unit tests in the simulator
-monkeydo bin/app-test.prg venusqmusic -t
+monkeydo bin/app-test.prg venusqm -t
 
 # Build a store-ready package for all targeted devices
 monkeyc -f monkey.jungle -o bin/app.iq -y developer_key.der -e -r

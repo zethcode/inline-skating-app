@@ -22,15 +22,16 @@ unit tests run in the simulator.
 
 ## Global Constraints
 
-- Target devices: `venusqmusic` and `venusq` only. Both 240 × 240 rectangular.
+- Target devices: `venusqm` (Venu Sq Music) and `venusq` only. Both 240 × 240 rectangular. API level 3.3.6; `minApiLevel` 3.3.0.
 - Type check level **Strict** (`-l 3`) on every build, from the first commit.
 - **Memory invariant:** raw accelerometer samples are consumed inside the sensor
   callback and never stored, buffered across callbacks, or written to FIT in any
   shipping build. No allocation in the sensor callback.
 - All buffers fixed-size and allocated at initialisation. Nothing grows during
   recording.
-- Peak memory must leave ≥ 15 KB headroom against the device limit. Less than
-  that is a failing build.
+- Peak memory must leave ≥ 15 KB headroom against the **`venusq`** limit of
+  131,072 B. Less than that is a failing build. (`venusqm` allows 1,048,576 B —
+  8× the slack — so it cannot surface a memory problem.)
 - **Never lose a recording.** Save is the default path; discard is always
   confirmed; no error path silently drops data.
 - Unavailable values display as `--`, never as `0`.
@@ -134,7 +135,7 @@ mkdir -p tests && touch tests/.gitkeep
         minApiLevel="3.3.0"
         type="watch-app">
         <iq:products>
-            <iq:product id="venusqmusic"/>
+            <iq:product id="venusqm"/>
             <iq:product id="venusq"/>
         </iq:products>
         <iq:permissions>
@@ -208,13 +209,13 @@ class BootView extends WatchUi.View {
 ```
 
 Add `resources/strings/strings.xml` with `<string id="AppName">Inline Skate</string>`
-and a 40 × 40 `resources/drawables/launcher_icon.png` registered in
+and a 36 × 36 `resources/drawables/launcher_icon.png` registered in
 `resources/drawables/drawables.xml`.
 
 - [ ] **Step 7: Build with strict type checking**
 
 ```bash
-monkeyc -f monkey.jungle -o bin/app.prg -y developer_key.der -d venusqmusic -l 3
+monkeyc -f monkey.jungle -o bin/app.prg -y developer_key.der -d venusqm -l 3
 ```
 
 Expected: builds with no errors and no type warnings.
@@ -223,7 +224,7 @@ Expected: builds with no errors and no type warnings.
 
 ```bash
 connectiq &
-monkeydo bin/app.prg venusqmusic
+monkeydo bin/app.prg venusqm
 ```
 
 Expected: "Inline Skate" centred on a 240 × 240 screen.
@@ -351,7 +352,7 @@ function getInitialView() as [Views] or [Views, InputDelegates] {
 - [ ] **Step 2: Resolve the sport constant**
 
 ```bash
-monkeyc -f monkey.jungle -o bin/app.prg -y developer_key.der -d venusqmusic -l 3
+monkeyc -f monkey.jungle -o bin/app.prg -y developer_key.der -d venusqm -l 3
 ```
 
 If the compiler rejects `Activity.SPORT_INLINE_SKATING`, the SDK expects the
@@ -364,7 +365,7 @@ rethinking and the rest of this plan is on hold.
 - [ ] **Step 3: Verify in the simulator**
 
 ```bash
-monkeydo bin/app.prg venusqmusic
+monkeydo bin/app.prg venusqm
 ```
 
 Expected: the screen reads `recording`. Press the select button; it reads
@@ -517,7 +518,7 @@ function testIsActive(logger as Test.Logger) as Boolean {
 
 ```bash
 monkeyc -f monkey.jungle -o bin/app-test.prg -y developer_key.der \
-        -d venusqmusic -l 3 --unit-test
+        -d venusqm -l 3 --unit-test
 ```
 
 Expected: compilation FAILS with an undefined-symbol error for `SessionState`.
@@ -582,8 +583,8 @@ module SessionState {
 
 ```bash
 monkeyc -f monkey.jungle -o bin/app-test.prg -y developer_key.der \
-        -d venusqmusic -l 3 --unit-test
-monkeydo bin/app-test.prg venusqmusic -t
+        -d venusqm -l 3 --unit-test
+monkeydo bin/app-test.prg venusqm -t
 ```
 
 Expected: all 8 tests PASS.
@@ -691,7 +692,7 @@ function testZeroIsNotPlaceholder(logger as Test.Logger) as Boolean {
 
 ```bash
 monkeyc -f monkey.jungle -o bin/app-test.prg -y developer_key.der \
-        -d venusqmusic -l 3 --unit-test
+        -d venusqm -l 3 --unit-test
 ```
 
 Expected: compilation FAILS with an undefined-symbol error for `Format`.
@@ -753,8 +754,8 @@ module Format {
 
 ```bash
 monkeyc -f monkey.jungle -o bin/app-test.prg -y developer_key.der \
-        -d venusqmusic -l 3 --unit-test
-monkeydo bin/app-test.prg venusqmusic -t
+        -d venusqm -l 3 --unit-test
+monkeydo bin/app-test.prg venusqm -t
 ```
 
 Expected: all 9 tests PASS. If `testSpeedStatute` returns `"22.4"` versus
@@ -849,7 +850,7 @@ function testScalesToADifferentScreen(logger as Test.Logger) as Boolean {
 
 ```bash
 monkeyc -f monkey.jungle -o bin/app-test.prg -y developer_key.der \
-        -d venusqmusic -l 3 --unit-test
+        -d venusqm -l 3 --unit-test
 ```
 
 Expected: compilation FAILS with an undefined-symbol error for `LayoutGeometry`.
@@ -900,8 +901,8 @@ module LayoutGeometry {
 
 ```bash
 monkeyc -f monkey.jungle -o bin/app-test.prg -y developer_key.der \
-        -d venusqmusic -l 3 --unit-test
-monkeydo bin/app-test.prg venusqmusic -t
+        -d venusqm -l 3 --unit-test
+monkeydo bin/app-test.prg venusqm -t
 ```
 
 Expected: all 5 tests PASS.
@@ -964,7 +965,7 @@ function testUnknownAutoLapIndexIsOff(logger as Test.Logger) as Boolean {
 
 ```bash
 monkeyc -f monkey.jungle -o bin/app-test.prg -y developer_key.der \
-        -d venusqmusic -l 3 --unit-test
+        -d venusqm -l 3 --unit-test
 ```
 
 Expected: compilation FAILS with an undefined-symbol error for `Settings`.
@@ -1021,8 +1022,8 @@ module Settings {
 
 ```bash
 monkeyc -f monkey.jungle -o bin/app-test.prg -y developer_key.der \
-        -d venusqmusic -l 3 --unit-test
-monkeydo bin/app-test.prg venusqmusic -t
+        -d venusqm -l 3 --unit-test
+monkeydo bin/app-test.prg venusqm -t
 ```
 
 Expected: both tests PASS.
@@ -1077,8 +1078,8 @@ Add to `resources/strings/strings.xml`:
 - [ ] **Step 6: Verify settings appear in the simulator**
 
 ```bash
-monkeyc -f monkey.jungle -o bin/app.prg -y developer_key.der -d venusqmusic -l 3
-monkeydo bin/app.prg venusqmusic
+monkeyc -f monkey.jungle -o bin/app.prg -y developer_key.der -d venusqm -l 3
+monkeydo bin/app.prg venusqm
 ```
 
 In the simulator menu choose **File → Edit Persistent Storage → Application
@@ -1205,7 +1206,7 @@ that record rather than writing a misleading zero, matching the `--` rule.
 - [ ] **Step 2: Build and verify it compiles under strict typing**
 
 ```bash
-monkeyc -f monkey.jungle -o bin/app.prg -y developer_key.der -d venusqmusic -l 3
+monkeyc -f monkey.jungle -o bin/app.prg -y developer_key.der -d venusqm -l 3
 ```
 
 Expected: builds with no errors and no type warnings.
@@ -1367,7 +1368,7 @@ Task 9, and a task that knowingly commits a tree that does not compile defeats
 its own review gate.
 
 ```bash
-monkeyc -f monkey.jungle -o bin/app.prg -y developer_key.der -d venusqmusic -l 3
+monkeyc -f monkey.jungle -o bin/app.prg -y developer_key.der -d venusqm -l 3
 ```
 
 Expected: builds with no errors and no type warnings. `SessionController` is
@@ -1636,7 +1637,7 @@ one owning the live recording session.
 - [ ] **Step 4: Build**
 
 ```bash
-monkeyc -f monkey.jungle -o bin/app.prg -y developer_key.der -d venusqmusic -l 3
+monkeyc -f monkey.jungle -o bin/app.prg -y developer_key.der -d venusqm -l 3
 ```
 
 Expected: builds with no errors and no type warnings.
@@ -1644,7 +1645,7 @@ Expected: builds with no errors and no type warnings.
 - [ ] **Step 5: Exercise every transition in the simulator**
 
 ```bash
-monkeydo bin/app.prg venusqmusic
+monkeydo bin/app.prg venusqm
 ```
 
 Walk the full table from spec §6.2 and confirm each:
@@ -1760,7 +1761,7 @@ function testMetricsAreNullInV1(logger as Test.Logger) as Boolean {
 
 ```bash
 monkeyc -f monkey.jungle -o bin/app-test.prg -y developer_key.der \
-        -d venusqmusic -l 3 --unit-test
+        -d venusqm -l 3 --unit-test
 ```
 
 Expected: compilation FAILS with an undefined-symbol error for `SensorPipeline`.
@@ -1861,8 +1862,8 @@ class SensorPipeline {
 
 ```bash
 monkeyc -f monkey.jungle -o bin/app-test.prg -y developer_key.der \
-        -d venusqmusic -l 3 --unit-test
-monkeydo bin/app-test.prg venusqmusic -t
+        -d venusqm -l 3 --unit-test
+monkeydo bin/app-test.prg venusqm -t
 ```
 
 Expected: all 3 tests PASS, plus every test from Tasks 3–6.
@@ -1919,21 +1920,30 @@ Remove the temporary line before committing.
 - [ ] **Step 7: Measure peak memory — the gate for this task**
 
 ```bash
-monkeydo bin/app.prg venusqmusic
+monkeydo bin/app.prg venusqm
 ```
 
 In the simulator: enable activity data playback, start a recording, let it run
 five simulated minutes, then open **File → View Memory**.
 
+**Profile against `venusq`, not `venusqm`.** The Music edition has a 1024 KB
+watchApp limit; the non-Music has 128 KB. Only the smaller one can fail, so a
+measurement taken on `venusqm` proves nothing:
+
+```bash
+monkeyc -f monkey.jungle -o bin/app-sq.prg -y developer_key.der -d venusq -l 3
+monkeydo bin/app-sq.prg venusq
+```
+
 Record in spec §4, replacing the target table with measured values:
 
 | Reading | Where |
 |---|---|
-| Peak total memory | View Memory, peak column |
-| Device limit | Venu Sq Music device profile |
+| Peak total memory | View Memory, peak column, `venusq` |
+| Device limit | 131,072 B (`venusq` profile) |
 | Headroom | limit − peak |
 
-**Gate: headroom ≥ 15 KB.** If it is below, stop and report before continuing —
+**Gate: headroom ≥ 15 KB on `venusq`.** If it is below, stop and report before continuing —
 the design needs revisiting while the app is still small enough to revisit
 cheaply. That is precisely why this task sits here rather than in phase 2.
 
@@ -2052,7 +2062,7 @@ function testResumeHysteresisAvoidsFlapping(logger as Test.Logger) as Boolean {
 
 ```bash
 monkeyc -f monkey.jungle -o bin/app-test.prg -y developer_key.der \
-        -d venusqmusic -l 3 --unit-test
+        -d venusqm -l 3 --unit-test
 ```
 
 Expected: compilation FAILS with an undefined-symbol error for `AutoTrigger`.
@@ -2099,8 +2109,8 @@ module AutoTrigger {
 
 ```bash
 monkeyc -f monkey.jungle -o bin/app-test.prg -y developer_key.der \
-        -d venusqmusic -l 3 --unit-test
-monkeydo bin/app-test.prg venusqmusic -t
+        -d venusqm -l 3 --unit-test
+monkeydo bin/app-test.prg venusqm -t
 ```
 
 Expected: all 8 tests PASS, plus every test from Tasks 3–6 and 10.
@@ -2270,8 +2280,8 @@ and never stops the recording.
 - [ ] **Step 10: Build and verify the indicators**
 
 ```bash
-monkeyc -f monkey.jungle -o bin/app.prg -y developer_key.der -d venusqmusic -l 3
-monkeydo bin/app.prg venusqmusic
+monkeyc -f monkey.jungle -o bin/app.prg -y developer_key.der -d venusqm -l 3
+monkeydo bin/app.prg venusqm
 ```
 
 In the simulator: set **Simulation → GPS → Poor** and confirm the GPS indicator

@@ -75,20 +75,24 @@ converts the memory ceiling from a phase-2 surprise into a v1 measurement.
 
 ## 3. Device constraints
 
-These are the constraints the design is built around. Two of them are
-**assumptions carried from forum reports and must be verified on day one** — see
-`development-setup.md` §7.
+These are the constraints the design is built around. The forum-sourced
+assumptions this project started from were verified against the installed device
+profiles on 2026-08-28; the API level and both memory ceilings differ from what
+was originally assumed.
 
 | Constraint | Value | Confidence |
 |---|---|---|
 | Connect IQ system version | System 5 | High |
-| API level | 3.3.1 | **Verify** — read from the installed device profile |
-| App memory ceiling | 128 KB or less for device apps | **Verify** — read from the device profile and the compiler's memory report |
+| API level | **3.3.6** | Verified 2026-08-28 from the installed `venusqm` device profile |
+| App memory ceiling (Venu Sq Music) | **1,048,576 B = 1024 KB** | Verified from `venusqm` `appTypes.watchApp.memoryLimit` |
+| App memory ceiling (Venu Sq) | **131,072 B = 128 KB** | Verified from `venusq` `appTypes.watchApp.memoryLimit` |
 | Screen | 240 × 240, rectangular, LCD | High |
 | Barometric altimeter | Absent | High |
 | Physical buttons | Two, plus touchscreen | High |
 | Accelerometer | Present, usable via `SensorDataListener` | High |
 | Max accelerometer sample rate | Expected 25 Hz | **Verify at runtime** via `Sensor.getMaxSampleRate()` |
+| Device id | `venusqm` (Music), `venusq` | Verified — **not** `venusqmusic` |
+| Launcher icon | 36 × 36 | Verified from the device profile |
 
 The rectangular screen is an advantage over round devices: nothing is clipped at
 the corners, so the full 240 × 240 area is usable for layout.
@@ -133,9 +137,23 @@ Every consequence of that invariant:
 
 ### Memory budget
 
-Targets, to be replaced with measured figures during v1. Measure with the
-simulator's memory profiler at peak, mid-session, with GPS active and the
-pipeline running.
+**Corrected 2026-08-28 against the installed device profiles.** The 128 KB
+figure this project was originally scoped around came from forum reports about
+System 5 generally. The real limits differ by an order of magnitude between the
+two targets:
+
+| Device | watchApp memory limit |
+|---|---|
+| Venu Sq **Music** (`venusqm`) — the dev device | 1,048,576 B (1024 KB) |
+| Venu Sq (`venusq`) — the second target | 131,072 B (128 KB) |
+
+**The binding device is `venusq`, not the Music edition.** The app must fit in
+128 KB to keep the multi-device commitment in §13; on the development watch
+there is 8× that headroom, which means the simulator will not show a memory
+problem unless it is profiled against `venusq` specifically.
+
+Targets, to be replaced with measured figures during v1, profiled **against
+`venusq`** at peak mid-session with GPS active and the pipeline running:
 
 | Region | Target |
 |---|---|
@@ -145,8 +163,12 @@ pipeline running.
 | UI and framework overhead | ≤ 30 KB |
 | Headroom | ≥ 20 KB |
 
-A build that leaves under 15 KB headroom at peak is treated as failing, not as
-passing narrowly.
+A `venusq` build that leaves under 15 KB headroom at peak is treated as failing,
+not as passing narrowly.
+
+The memory invariant in this section is unchanged by the correction. It is what
+keeps the app inside 128 KB on `venusq`, and it remains correct practice on the
+Music edition regardless of the slack there.
 
 ---
 
