@@ -1,0 +1,14 @@
+<settings>
+    <setting propertyKey="@Properties.FakeScenario" title="@Strings.ScenarioTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ScenarioNormal</listEntry>
+            <listEntry value="1">@Strings.ScenarioNulls</listEntry>
+            <listEntry value="2">@Strings.ScenarioExtremes</listEntry>
+            <listEntry value="3">@Strings.ScenarioGpsLost</listEntry>
+            <listEntry value="4">@Strings.ScenarioLowBattery</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.FakeTenX" title="@Strings.TenXTitle">
+        <settingConfig type="boolean"/>
+    </setting>
+</settings>

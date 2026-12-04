@@ -1,0 +1,126 @@
+import Toybox.Lang;
+import Toybox.Application;
+import Toybox.Position;
+
+// Scenario ids; the values match resources-prototype/settings/settings.xml.
+(:fake_data)
+module Scenario {
+    const NORMAL      = 0;
+    const NULLS       = 1;
+    const EXTREMES    = 2;
+    const GPS_LOST    = 3;
+    const LOW_BATTERY = 4;
+}
+
+// Prototype only: scripted, deterministic values. Each fill() is one tick.
+// Time only advances while recording and not auto-paused, like the real
+// timer (spec §6.4).
+(:fake_data)
+class FakeSource extends Source {
+
+    const TEN_HOURS_MS = 36000000;
+
+    private var _scenario  as Number;
+    private var _scale     as Number;
+    private var _tick      as Number = 0;
+    private var _elapsedMs as Number = 0;
+    private var _distanceM as Float  = 0.0;
+
+    // Reads the scenario chosen in the simulator's app-settings editor.
+    static function fromProperties() as FakeSource {
+        var source = new FakeSource(Scenario.NORMAL, 1);
+        source.reload();
+        return source;
+    }
+
+    function initialize(scenario as Number, timeScale as Number) {
+        Source.initialize();
+        _scenario = scenario;
+        _scale = timeScale;
+    }
+
+    function reload() as Void {
+        var scenario = Application.Properties.getValue("FakeScenario") as Number;
+        var tenX = Application.Properties.getValue("FakeTenX") as Boolean;
+        reset(scenario, tenX ? 10 : 1);
+    }
+
+    function reset(scenario as Number, timeScale as Number) as Void {
+        _scenario  = scenario;
+        _scale     = timeScale;
+        _tick      = 0;
+        _elapsedMs = 0;
+        _distanceM = 0.0;
+    }
+
+    function fill(s as Snapshot) as Void {
+        _tick += 1;
+        var moving = s.state == SessionState.STATE_RECORDING && !s.autoPaused;
+        if (moving) {
+            _elapsedMs += 1000 * _scale;
+        }
+
+        s.clearMeasurements();
+        if (_scenario == Scenario.EXTREMES) {
+            _fillExtremes(s);
+            return;
+        }
+
+        s.elapsedMs = _elapsedMs;
+        if (_scenario == Scenario.NULLS) {
+            return;
+        }
+
+        var speed = moving ? 5.5 + 0.1 * _wave(20) : 0.0;
+        _distanceM += speed * _scale;
+        s.speed      = speed;
+        s.distance   = _distanceM;
+        s.heartRate  = moving ? 135 + _wave(30) : 96;
+        s.gpsQuality = _gps();
+        s.batteryPct = _scenario == Scenario.LOW_BATTERY ? 12 : 78;
+
+        if (_elapsedMs > 0) {
+            s.avgSpeed     = _distanceM / (_elapsedMs / 1000.0);
+            s.avgHeartRate = 141;
+        }
+
+        if (s.state != SessionState.STATE_IDLE) {
+            s.pushCadence    = moving ? 52 + _wave(16) : 0;
+            s.glideRatio     = 60 + _wave(10);
+            s.pushIndex      = 65 + _wave(12);
+            s.symmetry       = 46 + _wave(8);
+            s.avgPushCadence = 56;
+        }
+    }
+
+    // The widest value every field can show; FitTest checks these fit.
+    private function _fillExtremes(s as Snapshot) as Void {
+        s.elapsedMs      = TEN_HOURS_MS + _elapsedMs;
+        s.speed          = 55.5;        // 199.8 km/h
+        s.distance       = 100000.0;    // 100.0 km
+        s.heartRate      = 199;
+        s.avgSpeed       = 55.5;
+        s.avgHeartRate   = 199;
+        s.gpsQuality     = Position.QUALITY_GOOD;
+        s.batteryPct     = 100;
+        s.pushCadence    = 199;
+        s.glideRatio     = 100;
+        s.pushIndex      = 100;
+        s.symmetry       = 0;           // "0:100"
+        s.avgPushCadence = 199;
+    }
+
+    private function _gps() as Number {
+        if (_scenario == Scenario.GPS_LOST) {
+            return (_tick / 10) % 2 == 0 ? Position.QUALITY_GOOD : Position.QUALITY_NOT_AVAILABLE;
+        }
+        return _tick <= 5 ? Position.QUALITY_POOR : Position.QUALITY_GOOD;
+    }
+
+    // Triangle wave over `period` ticks: 0 up to period/2 and back.
+    private function _wave(period as Number) as Number {
+        var t = _tick % period;
+        var half = period / 2;
+        return t <= half ? t : period - t;
+    }
+}

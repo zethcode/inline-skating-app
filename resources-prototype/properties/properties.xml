@@ -1,0 +1,4 @@
+<properties>
+    <property id="FakeScenario" type="number">0</property>
+    <property id="FakeTenX" type="boolean">false</property>
+</properties>

@@ -1,0 +1,16 @@
+import Toybox.Lang;
+
+// Fills the measurement fields of a Snapshot once per tick (addendum §5.2).
+// FakeSource now, LiveSource (Activity.Info + SensorPipeline) later.
+//
+// This base class is what the release build runs until LiveSource exists:
+// it reports nothing, so every value shows "--".
+class Source {
+
+    function initialize() {
+    }
+
+    function fill(s as Snapshot) as Void {
+        s.clearMeasurements();
+    }
+}
