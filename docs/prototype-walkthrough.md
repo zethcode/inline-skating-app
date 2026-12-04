@@ -95,4 +95,20 @@ real `SessionController` exists.
 - [ ] Paused-screen rows hittable first time with a damp finger.
 - [ ] Top and bottom buttons do what §2 says without looking at the watch.
 
+## 6. Data fields — configurable-fields spec §4–§5
+
+| # | Action | Expected | ✓ |
+|---|---|---|---|
+| 1 | Start screen: tap ⚙ (top-left) | "Data fields" menu opens | [ ] |
+| 2 | Start screen: hold BACK | Menu opens. **Record if the app exits instead** — then remove the hold (spec §4) | [ ] |
+| 3 | Data fields → SKATE page | Four rows (Big, Left, Middle, Right), each showing its current field | [ ] |
+| 4 | Pick Big → choose Max speed | Back on the page menu; Big row now reads "Max speed" | [ ] |
+| 5 | BACK out to Start, press START | SKATE page shows MAX SPEED KM/H in the big slot | [ ] |
+| 6 | Put Lap time in a small slot, scenario `extremes` | Value shows `10:00` (no seconds), not clipped | [ ] |
+| 7 | Put Time of day in a slot; switch the watch between 12 h and 24 h | `14:05` / `2:05` style follows the watch | [ ] |
+| 8 | Change a slot in the simulator's app-settings editor (stands in for the phone) while on Start | Next session shows the change | [ ] |
+| 9 | Data fields → Reset to defaults → No | Nothing changes | [ ] |
+| 10 | Reset to defaults → Yes | Original layout restored | [ ] |
+| 11 | During a session | No way into the menu; hold BACK does nothing | [ ] |
+
 Signed off by: ______  Date: ______

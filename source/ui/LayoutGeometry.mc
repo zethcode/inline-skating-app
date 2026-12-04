@@ -68,6 +68,27 @@ module LayoutGeometry {
         }
     }
 
+    // Start screen: the settings gear, top-left, level with the START hint.
+    class Start {
+        var gearX      as Number;
+        var gearY      as Number;
+        var gearRadius as Number = 11;
+        private var _hitRight  as Number;
+        private var _hitBottom as Number;
+
+        function initialize(w as Number, h as Number) {
+            gearX = CORNER_INSET + 22;
+            gearY = h * 23 / 100;
+            // A generous corner target: a sweaty finger needs room.
+            _hitRight = w * 35 / 100;
+            _hitBottom = h * 42 / 100;
+        }
+
+        function gearHit(x as Number, y as Number) as Boolean {
+            return x < _hitRight && y < _hitBottom;
+        }
+    }
+
     const ROW_RESUME  = 0;
     const ROW_SAVE    = 1;
     const ROW_DISCARD = 2;

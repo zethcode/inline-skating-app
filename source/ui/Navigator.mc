@@ -33,7 +33,8 @@ module Navigator {
         if (screen == SCREEN_SUMMARY) {
             return [new SummaryView(model), new SummaryDelegate()];
         }
-        return [new StartView(model), new StartDelegate(model)];
+        var start = new StartView(model);
+        return [start, new StartDelegate(model, start)];
     }
 
     function show(model as AppModel) as Void {

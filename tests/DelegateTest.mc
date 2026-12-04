@@ -48,7 +48,7 @@ function testDiscardNeedsAnExplicitYes(logger as Test.Logger) as Boolean {
 function testStartScreenBottomButtonExitsOnlyWithoutSession(logger as Test.Logger) as Boolean {
     var m = new AppModel(new FakeController(), new FakeSource(Scenario.NORMAL, 1));
     // Not consumed: the framework's default back behaviour exits the app.
-    Test.assert(!new StartDelegate(m).handleKey(WatchUi.KEY_ESC));
+    Test.assert(!new StartDelegate(m, new StartView(m)).handleKey(WatchUi.KEY_ESC));
     TestSupport.assertEq(m.state(), SessionState.STATE_IDLE);
     return true;
 }

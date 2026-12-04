@@ -11,10 +11,12 @@ import Toybox.WatchUi;
 class StartDelegate extends WatchUi.BehaviorDelegate {
 
     private var _model as AppModel;
+    private var _view  as StartView;
 
-    function initialize(model as AppModel) {
+    function initialize(model as AppModel, view as StartView) {
         BehaviorDelegate.initialize();
         _model = model;
+        _view = view;
     }
 
     function onKey(evt as WatchUi.KeyEvent) as Boolean {
@@ -35,8 +37,24 @@ class StartDelegate extends WatchUi.BehaviorDelegate {
         return false;
     }
 
+    // Tapping the gear opens the Data fields menu; anything else does nothing.
     function onTap(evt as WatchUi.ClickEvent) as Boolean {
+        var xy = evt.getCoordinates();
+        if (_view.gearHit(xy[0], xy[1])) {
+            _openFieldMenu();
+        }
         return true;
+    }
+
+    // Holding the bottom button. The ⚙ tap is the guaranteed way in; whether a
+    // hold reaches here before a short press exits is a walkthrough check.
+    function onMenu() as Boolean {
+        _openFieldMenu();
+        return true;
+    }
+
+    private function _openFieldMenu() as Void {
+        WatchUi.pushView(FieldMenus.root(), new FieldRootDelegate(), WatchUi.SLIDE_UP);
     }
 }
 

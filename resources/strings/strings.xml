@@ -103,6 +103,17 @@
     <string id="UnitKm">km</string>
     <string id="UnitMi">mi</string>
 
+    <!-- Watch "Data fields" menu -->
+    <string id="MenuDataFields">Data fields</string>
+    <string id="MenuReset">Reset to defaults</string>
+    <string id="MenuChooseField">Choose a field</string>
+    <string id="MenuCurrent">current</string>
+    <string id="MenuSlotBig">Big</string>
+    <string id="MenuSlotLeft">Left</string>
+    <string id="MenuSlotMiddle">Middle</string>
+    <string id="MenuSlotRight">Right</string>
+    <string id="ConfirmReset">Reset data fields?</string>
+
     <!-- Phone settings titles -->
     <string id="SettingPage0Hero">SKATE page - big</string>
     <string id="SettingPage0Slot0">SKATE page - left</string>

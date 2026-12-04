@@ -12,6 +12,10 @@ balance.
 - **Done:** all screens, running in the simulator on fake data. These are the
   Start screen, the SKATE and TECH data pages, Paused (Resume / Save / Discard),
   the discard confirmation, and the saved summary.
+- **Done:** choose what each data-page slot shows, from 19 fields (speed, pace,
+  max speed, HR, HR zone, lap time, calories, time of day, technique metrics, and
+  more). Change them on the watch (⚙ on the Start screen) or in the Garmin
+  Connect phone app.
 - **Not yet:** real recording, sensors, and FIT output. A release build shows
   "Recording not built yet" and won't start.
 
@@ -58,6 +62,7 @@ use the simulator's settings editor. Details are in
 | Bottom button | Lap |
 | Swipe | Change data page |
 | Tap (on the Paused screen) | Resume, Save, Discard |
+| Tap ⚙ (on the Start screen) | Choose data fields |
 
 ## Test
 

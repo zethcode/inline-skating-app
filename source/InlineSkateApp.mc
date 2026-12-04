@@ -43,6 +43,11 @@ class InlineSkateApp extends Application.AppBase {
         var model = _model;
         if (model != null) {
             reloadSource(model.source());
+            // A phone edit to the data fields applies before the next session,
+            // never in the middle of one.
+            if (model.state() == SessionState.STATE_IDLE) {
+                model.reloadPages();
+            }
         }
         WatchUi.requestUpdate();
     }
