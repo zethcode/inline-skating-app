@@ -216,8 +216,9 @@ the release build still compiles and shows dashes.
 
 ### 5.5 Memory
 
-Per spec §4: one `Snapshot`; geometry computed in `onLayout`; no allocation in
-`onUpdate`; label strings loaded once per view in `onLayout`. The first real
+Per spec §4: one `Snapshot`; geometry computed in `onLayout`; label strings
+loaded once per view in `onLayout`; `onUpdate` allocates nothing except the
+value strings it draws. The first real
 measurement of spec §4's UI budget (≤ 30 KB) is taken here, on `venusq`.
 
 ---
@@ -261,3 +262,55 @@ length while walking; Paused-screen tap targets usable with a damp finger.
 
 The prototype work runs before T7, T8, T10, and T11; they then implement
 `LiveSource` and the real controller against the contracts in §5.2.
+
+---
+
+## 8. Refinements found while planning (2026-12-04)
+
+Every item below was measured or compiled against SDK 9.3.0 on `venusq` and
+`venusqm` while writing the implementation plan. Where it differs from §1–§7,
+this section wins.
+
+**Structure**
+- `source/AppModel.mc` owns the snapshot, current page, Paused-menu
+  visibility, lap count, and lap-banner timing. Delegates call
+  `model.send(event)`, which forwards to the controller (§5.3's "delegates call
+  only `controller.handle`" becomes "only `model.send`").
+- `Controller` and `Source` are base classes. Their own implementations are the
+  release build's `(:live)` objects from §5.4: `Controller` refuses to start and
+  reports "Recording not built yet"; `Source` reports nothing.
+- Small pure modules carry logic out of views: `Fields` (field id → value and
+  label), `Status` (header mode, GPS colour), `Style.mc` (`Fonts`, `Theme`).
+- Delegates expose `handleKey(key)`, called by `onKey`, because the SDK does not
+  let tests construct a `KeyEvent` or `ClickEvent`.
+- Prototype-only resources live in `resources-prototype/`, so the release build
+  carries no fake-data setting.
+
+**Measured on `venusq` (they decide §3.1's fonts)**
+
+| Role | Font | Height | Widest real value |
+|---|---|---|---|
+| Hero | `FONT_NUMBER_THAI_HOT` | 75 px | "199.8" = 131 px of 220 |
+| Footer | `FONT_NUMBER_MILD` | 35 px | "100.0" = 63 px of 70 |
+| Paused timer | `FONT_NUMBER_MEDIUM` | 47 px | "10:59:00" fits 224 |
+
+- `FONT_XTINY` through `FONT_MEDIUM` are the same 26 px Roboto face on this
+  device, so labels are not small. Footer labels must fit 70 px: they are
+  DIST, HR, AVG, GLIDE, PUSH, L:R ("AVG SPD" measured 82 px).
+- Distances of 100 or more show one decimal: "100.00" measured 77 px and does
+  not fit a footer cell.
+- Symmetry renders as "48:52" — ":" is guaranteed in the number fonts, "·" is not.
+- The auto-pause header reads AUTOPAUSE: "AUTO PAUSE" ended 1 px short of the
+  required gap before a ten-hour timer.
+
+**Toolchain**
+- Under `-l 3`, `Test.assertEqual` rejects nullable arguments, so tests use a
+  `TestSupport.assertEq` helper. The 2026-08-28 v1 plan's tests call
+  `Test.assertEqual` on `Number?` values and will not compile as written.
+- Test helpers live in `(:test)`-annotated modules; unannotated helpers in
+  `tests/` would ship in release builds, because `tests` is on the source path.
+- Unit tests build only from `prototype.jungle`, since they use the fakes.
+- `monkeydo … -t` exits with status 1 even when every test passes; success is
+  the `PASSED (…)` line.
+- Class names appear in `*.prg.debug.xml`, which makes release isolation a
+  scripted grep with the prototype build as a control.
