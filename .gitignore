@@ -6,3 +6,4 @@ bin/
 *.iq
 .venv/
 .superpowers/
+developer_key
