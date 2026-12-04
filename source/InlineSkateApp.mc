@@ -1,30 +1,85 @@
 import Toybox.Application;
 import Toybox.Lang;
+import Toybox.Timer;
 import Toybox.WatchUi;
-import Toybox.Graphics;
 
-// Skeleton only. Task 9 replaces this file with the real lifecycle.
+// AppBase lifecycle only: build the model, run the 1 Hz tick, hand the first
+// screen to Navigator.
 class InlineSkateApp extends Application.AppBase {
+
+    private var _model as AppModel?;
+    private var _timer as Timer.Timer?;
 
     function initialize() {
         AppBase.initialize();
     }
 
+    function onStart(state as Dictionary?) as Void {
+        var model = new AppModel(makeController(), makeSource());
+        model.tick();
+        _model = model;
+
+        var timer = new Timer.Timer();
+        timer.start(method(:onTick), 1000, true);
+        _timer = timer;
+    }
+
+    function onStop(state as Dictionary?) as Void {
+        var timer = _timer;
+        if (timer != null) {
+            timer.stop();
+        }
+    }
+
+    function onTick() as Void {
+        var model = _model;
+        if (model != null) {
+            model.tick();
+        }
+        WatchUi.requestUpdate();
+    }
+
+    function onSettingsChanged() as Void {
+        var model = _model;
+        if (model != null) {
+            reloadSource(model.source());
+        }
+        WatchUi.requestUpdate();
+    }
+
     function getInitialView() as [Views] or [Views, InputDelegates] {
-        return [new BootView()];
+        return Navigator.build(_model as AppModel);
     }
 }
 
-class BootView extends WatchUi.View {
+// Exactly one of each pair survives compilation: monkey.jungle excludes
+// :fake_data, prototype.jungle excludes :live (addendum §5.4).
 
-    function initialize() {
-        View.initialize();
-    }
+(:fake_data)
+function makeController() as Controller {
+    return new FakeController();
+}
 
-    function onUpdate(dc as Graphics.Dc) as Void {
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-        dc.clear();
-        dc.drawText(dc.getWidth() / 2, dc.getHeight() / 2, Graphics.FONT_MEDIUM,
-            "Inline Skate", Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-    }
+(:fake_data)
+function makeSource() as Source {
+    return FakeSource.fromProperties();
+}
+
+(:fake_data)
+function reloadSource(source as Source) as Void {
+    (source as FakeSource).reload();
+}
+
+(:live)
+function makeController() as Controller {
+    return new Controller();
+}
+
+(:live)
+function makeSource() as Source {
+    return new Source();
+}
+
+(:live)
+function reloadSource(source as Source) as Void {
 }

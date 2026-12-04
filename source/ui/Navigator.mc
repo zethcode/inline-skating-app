@@ -1,7 +1,9 @@
 import Toybox.Lang;
+import Toybox.WatchUi;
 
-// The only place that knows which screen belongs to which state.
-// Task 9 adds build() and show(), which construct and switch to the views.
+// The only place that knows which screen belongs to which state. Uses
+// switchToView so the view stack never grows; the Discard confirmation is the
+// one pushed view.
 module Navigator {
 
     const SCREEN_START   = 0;
@@ -17,5 +19,25 @@ module Navigator {
         }
         if (state == SessionState.STATE_SAVED) { return SCREEN_SUMMARY; }
         return SCREEN_START;
+    }
+
+    function build(model as AppModel) as [WatchUi.Views, WatchUi.InputDelegates] {
+        var screen = screenFor(model);
+        if (screen == SCREEN_DATA) {
+            return [new DataPageView(model), new DataDelegate(model)];
+        }
+        if (screen == SCREEN_PAUSED) {
+            var view = new PausedView(model);
+            return [view, new PausedDelegate(model, view)];
+        }
+        if (screen == SCREEN_SUMMARY) {
+            return [new SummaryView(model), new SummaryDelegate()];
+        }
+        return [new StartView(model), new StartDelegate(model)];
+    }
+
+    function show(model as AppModel) as Void {
+        var pair = build(model);
+        WatchUi.switchToView(pair[0], pair[1], WatchUi.SLIDE_IMMEDIATE);
     }
 }
