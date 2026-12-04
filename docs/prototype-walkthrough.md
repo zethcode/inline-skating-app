@@ -84,9 +84,8 @@ that the release build does not carry, so treat the figure as an upper bound.
 ./tools/check-release-isolation.sh
 ```
 
-Expected: `Release isolation OK`. The release build shows "Recording not built
-yet" in red on its Start screen and refuses to start; that is correct until the
-real `SessionController` exists.
+Expected: `Release isolation OK`. The release build records for real (§7);
+the prototype never does.
 
 ## 5. On the wrist (prototype build, not for real skating)
 
