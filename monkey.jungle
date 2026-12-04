@@ -1,0 +1,6 @@
+project.manifest = manifest.xml
+
+base.sourcePath = source;tests
+
+# Release build: no raw sensor logging, no fake data.
+base.excludeAnnotations = debug_capture;fake_data

@@ -1,0 +1,7 @@
+project.manifest = manifest.xml
+
+base.sourcePath = source;tests
+base.resourcePath = resources;resources-prototype
+
+# Prototype build: fake data in, live data out. Never sideload for real skating.
+base.excludeAnnotations = debug_capture;live

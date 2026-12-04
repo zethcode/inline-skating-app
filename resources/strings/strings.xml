@@ -1,0 +1,44 @@
+<strings>
+    <string id="AppName">Inline Skate</string>
+
+    <!-- Field labels. Footer labels must fit a 70 px cell in FONT_XTINY (FitTest). -->
+    <string id="LabelSpeedKph">SPEED KM/H</string>
+    <string id="LabelSpeedMph">SPEED MPH</string>
+    <string id="LabelDistance">DIST</string>
+    <string id="LabelHeartRate">HR</string>
+    <string id="LabelAvgSpeed">AVG</string>
+    <string id="LabelPushCadence">PUSHES/MIN</string>
+    <string id="LabelGlide">GLIDE</string>
+    <string id="LabelPushIndex">PUSH</string>
+    <string id="LabelBalance">L:R</string>
+
+    <!-- Page titles and header states -->
+    <string id="PageSkate">SKATE</string>
+    <string id="PageTechnique">TECH</string>
+    <string id="HeaderPaused">PAUSED</string>
+    <string id="HeaderAutoPaused">AUTOPAUSE</string>
+    <string id="HeaderBattery">BAT</string>
+    <string id="LapBanner">LAP</string>
+
+    <!-- Start screen -->
+    <string id="StartTitle">INLINE SKATE</string>
+    <string id="GpsSearching">GPS SEARCHING</string>
+    <string id="GpsReady">GPS READY</string>
+    <string id="GpsCanStart">ok to start now</string>
+    <string id="StartHint">START</string>
+
+    <!-- Paused and summary -->
+    <string id="Resume">Resume</string>
+    <string id="Save">Save</string>
+    <string id="Discard">Discard</string>
+    <string id="ConfirmDiscard">Discard activity?</string>
+    <string id="Saved">SAVED</string>
+    <string id="SummaryTime">TIME</string>
+    <string id="SummaryAvgHr">AVG HR</string>
+    <string id="SummaryAvgPush">AVG PUSH</string>
+    <string id="UnitKm">km</string>
+    <string id="UnitMi">mi</string>
+
+    <!-- Shown by the release build until the real SessionController exists -->
+    <string id="ErrNoRecorder">Recording not built yet</string>
+</strings>

@@ -1,0 +1,9 @@
+<strings>
+    <string id="ScenarioTitle">Fake data scenario</string>
+    <string id="ScenarioNormal">normal</string>
+    <string id="ScenarioNulls">nulls</string>
+    <string id="ScenarioExtremes">extremes</string>
+    <string id="ScenarioGpsLost">gps-lost</string>
+    <string id="ScenarioLowBattery">low-battery</string>
+    <string id="TenXTitle">Run time at 10x</string>
+</strings>
