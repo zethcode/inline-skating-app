@@ -15,6 +15,8 @@ class DataPageView extends WatchUi.View {
     private var _geo     as LayoutGeometry.Hero?;
     private var _statute as Boolean = false;
     private var _is24    as Boolean = true;
+    private var _heroFonts as Array<Graphics.FontType> = [] as Array<Graphics.FontType>;
+    private var _slotFonts as Array<Graphics.FontType> = [] as Array<Graphics.FontType>;
 
     // Loaded once in onLayout so onUpdate loads no resources.
     // Per page: the hero label, then the three slot labels.
@@ -35,6 +37,8 @@ class DataPageView extends WatchUi.View {
         var settings = System.getDeviceSettings();
         _statute = settings.distanceUnits == System.UNIT_STATUTE;
         _is24 = settings.is24Hour;
+        _heroFonts = Fonts.heroList();
+        _slotFonts = Fonts.slotList();
 
         _labels = [] as Array<Array<String> >;
         for (var p = 0; p < _model.pages.size(); p += 1) {
@@ -72,8 +76,9 @@ class DataPageView extends WatchUi.View {
         var labels = _labels[_model.pageIndex];
         dc.drawText(g.centerX, g.heroLabelY, Fonts.LABEL, labels[0], CENTER);
         dc.setColor(Theme.VALUE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(g.centerX, g.heroValueY, Fonts.HERO,
-            Fields.value(page.hero, s, _statute, _is24), CENTER);
+        var heroText = Fields.value(page.hero, s, _statute, _is24);
+        dc.drawText(g.centerX, g.heroValueY, _fit(dc, heroText, _heroFonts, g.heroMaxWidth),
+            heroText, CENTER);
 
         // Footer
         for (var i = 0; i < 3; i += 1) {
@@ -82,7 +87,8 @@ class DataPageView extends WatchUi.View {
             dc.setColor(Theme.LABEL, Graphics.COLOR_TRANSPARENT);
             dc.drawText(x, g.footerLabelY, Fonts.LABEL, labels[i + 1], CENTER);
             dc.setColor(Theme.VALUE, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(x, g.footerValueY, Fonts.FOOTER, Fields.value(id, s, _statute, _is24), CENTER);
+            var text = Fields.value(id, s, _statute, _is24);
+            dc.drawText(x, g.footerValueY, _fit(dc, text, _slotFonts, g.slotMaxWidth), text, CENTER);
         }
 
         _drawPageDots(dc, g);
@@ -94,6 +100,14 @@ class DataPageView extends WatchUi.View {
             dc.drawText(g.centerX, g.heroTop + 16, Fonts.MENU,
                 _lap + " " + s.lapNumber.format("%d"), CENTER);
         }
+    }
+
+    // Largest font that fits; FitTest guarantees one always does, so the
+    // smallest is only a defensive fallback.
+    private function _fit(dc as Graphics.Dc, text as String,
+            fonts as Array<Graphics.FontType>, maxWidth as Number) as Graphics.FontType {
+        var font = Fonts.pick(dc, text, fonts, maxWidth);
+        return font == null ? fonts[fonts.size() - 1] : font;
     }
 
     private function _drawHeader(dc as Graphics.Dc, g as LayoutGeometry.Hero, s as Snapshot) as Void {

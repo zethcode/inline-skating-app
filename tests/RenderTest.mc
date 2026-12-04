@@ -116,3 +116,24 @@ function testPausedViewHitTestNeedsLayout(logger as Test.Logger) as Boolean {
     TestSupport.assertEq(v.rowAt(190), LayoutGeometry.ROW_DISCARD);
     return true;
 }
+
+(:test)
+function testEveryFieldInEverySlotRenders(logger as Test.Logger) as Boolean {
+    // Any field may be placed anywhere; draw each one in all 8 slots under
+    // every scenario. One bitmap is reused to keep test memory flat.
+    var dc = new Graphics.BufferedBitmap({:width => 240, :height => 240}).getDc();
+    var all = RenderFixtures.scenarios();
+    for (var i = 0; i < all.size(); i += 1) {
+        var m = RenderFixtures.model(all[i], [SessionState.EV_START] as Array<Number>);
+        for (var id = 0; id < Fields.COUNT; id += 1) {
+            m.pages = Pages.fromSettings([id, id, id, id, id, id, id, id] as Array<Number>);
+            for (var p = 0; p < m.pages.size(); p += 1) {
+                m.pageIndex = p;
+                var view = new DataPageView(m);
+                view.onLayout(dc);
+                view.onUpdate(dc);
+            }
+        }
+    }
+    return true;
+}

@@ -18,6 +18,8 @@ function testHeroRegionsOn240(logger as Test.Logger) as Boolean {
     TestSupport.assertEq(g.footerValueY, 206);
     TestSupport.assertEq(g.cellWidth, 74);
     TestSupport.assertEq(g.dotsY, 233);
+    TestSupport.assertEq(g.heroMaxWidth, 220);
+    TestSupport.assertEq(g.slotMaxWidth, 70);
     return true;
 }
 

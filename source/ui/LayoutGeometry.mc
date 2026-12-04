@@ -8,6 +8,7 @@ module LayoutGeometry {
     const RULE_W         = 2;    // divider thickness
     const CORNER_INSET   = 8;    // clears the Venu Sq's rounded corners
     const HERO_SHARE_PCT = 57;   // hero's share of the space below the header
+    const TEXT_PAD       = 4;    // breathing room inside a value's region
 
     // Data pages: header, hero, three-cell footer, page dots.
     class Hero {
@@ -28,6 +29,8 @@ module LayoutGeometry {
         var footerValueY  as Number;
         var cellWidth     as Number;
         var dotsY         as Number;
+        var heroMaxWidth  as Number;   // widest a big-slot value may draw
+        var slotMaxWidth  as Number;   // widest a small-slot value may draw
 
         function initialize(w as Number, h as Number) {
             width  = w;
@@ -51,6 +54,8 @@ module LayoutGeometry {
             footerValueY = footerTop + footerH * 60 / 100;
             cellWidth    = (w - 2 * insetX) / 3;
             dotsY        = h - 7;
+            heroMaxWidth = w - 2 * insetX - TEXT_PAD;
+            slotMaxWidth = cellWidth - TEXT_PAD;
         }
 
         // Left edge of footer cell `i` (0..2); cells 1 and 2 have a divider here.
