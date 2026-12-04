@@ -44,10 +44,15 @@ class FakeSource extends Source {
         _scale = timeScale;
     }
 
+    // Called on every settings change. Only a change to the fake's own
+    // settings restarts the script; a data-field edit must not reset the
+    // session (lap values would go negative against the old lap start).
     function reload() as Void {
         var scenario = Application.Properties.getValue("FakeScenario") as Number;
-        var tenX = Application.Properties.getValue("FakeTenX") as Boolean;
-        reset(scenario, tenX ? 10 : 1);
+        var scale = (Application.Properties.getValue("FakeTenX") as Boolean) ? 10 : 1;
+        if (scenario != _scenario || scale != _scale) {
+            reset(scenario, scale);
+        }
     }
 
     function reset(scenario as Number, timeScale as Number) as Void {

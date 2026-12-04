@@ -95,6 +95,15 @@ class AppModel {
         pages = Pages.fromSettings(FieldSettings.read());
     }
 
+    // A settings change (e.g. a phone edit) applies between sessions only;
+    // during one it waits for the next Start screen, so the pages never
+    // rearrange under a moving skater.
+    function settingsChanged() as Void {
+        if (state() == SessionState.STATE_IDLE) {
+            reloadPages();
+        }
+    }
+
     function currentPage() as PageSpec {
         return pages[pageIndex];
     }

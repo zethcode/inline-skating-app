@@ -82,3 +82,23 @@ function testModelPicksUpSettingsOnReload(logger as Test.Logger) as Boolean {
     FieldSettings.resetDefaults();
     return true;
 }
+
+(:test)
+function testSettingsChangeMidSessionKeepsPages(logger as Test.Logger) as Boolean {
+    // A phone edit must not rearrange the pages under a moving skater; it
+    // waits for the next Start screen.
+    FieldSettings.resetDefaults();
+    var m = new AppModel(new FakeController(), new FakeSource(Scenario.NORMAL, 1));
+    m.send(SessionState.EV_START);
+    FieldSettings.write(0, Fields.MAX_SPEED);
+    m.settingsChanged();
+    TestSupport.assertEq(m.pages[0].hero, Fields.SPEED);
+    m.send(SessionState.EV_PAUSE);
+    m.settingsChanged();
+    TestSupport.assertEq(m.pages[0].hero, Fields.SPEED);           // paused is still mid-session
+    var idle = new AppModel(new FakeController(), new FakeSource(Scenario.NORMAL, 1));
+    idle.settingsChanged();
+    TestSupport.assertEq(idle.pages[0].hero, Fields.MAX_SPEED);    // between sessions it applies
+    FieldSettings.resetDefaults();
+    return true;
+}

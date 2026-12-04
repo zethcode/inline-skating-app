@@ -1,3 +1,4 @@
+import Toybox.Application;
 import Toybox.Lang;
 import Toybox.Test;
 import Toybox.Position;
@@ -223,5 +224,26 @@ function testIdleHasClockAndZoneButNoSessionTotals(logger as Test.Logger) as Boo
     TestSupport.assertEq(s.maxSpeed, null);
     TestSupport.assertEq(s.calories, null);
     TestSupport.assertEq(s.maxPushCadence, null);
+    return true;
+}
+
+(:test)
+function testSettingsReloadOnlyResetsTheFakeWhenItsOwnSettingsChange(logger as Test.Logger) as Boolean {
+    // Any settings change (e.g. a data-field edit) reaches reload(); the fake
+    // session must survive unless the scenario or 10x setting itself changed.
+    Application.Properties.setValue("FakeScenario", Scenario.NORMAL);
+    Application.Properties.setValue("FakeTenX", false);
+    var source = FakeSource.fromProperties();
+    var s = FakeFixtures.snapshotIn(SessionState.STATE_RECORDING);
+    FakeFixtures.fillTimes(source, s, 3);
+    source.reload();
+    source.fill(s);
+    TestSupport.assertEq(s.elapsedMs, 4000);
+    Application.Properties.setValue("FakeScenario", Scenario.NULLS);
+    source.reload();
+    source.fill(s);
+    TestSupport.assertEq(s.elapsedMs, 1000);                      // a real scenario change restarts
+    TestSupport.assertEq(s.heartRate, null);
+    Application.Properties.setValue("FakeScenario", Scenario.NORMAL);
     return true;
 }

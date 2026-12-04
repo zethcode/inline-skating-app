@@ -110,5 +110,6 @@ real `SessionController` exists.
 | 9 | Data fields → Reset to defaults → No | Nothing changes | [ ] |
 | 10 | Reset to defaults → Yes | Original layout restored | [ ] |
 | 11 | During a session | No way into the menu; hold BACK does nothing | [ ] |
+| 12 | During a session (recording, then paused), change a slot in the app-settings editor | Pages and the running timer/laps unchanged; the change appears at the next Start screen | [ ] |
 
 Signed off by: ______  Date: ______
