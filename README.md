@@ -1,2 +1,105 @@
 # inline-skating-app
-An Inline Skating App for Garmin watches. Specifically designed for personal use of my Venu Sq Music since it has no native inline skating activity.
+
+A Connect IQ watch app that records inline skating on a Garmin **Venu Sq Music**,
+which has no native inline skating activity. Built for personal use.
+
+Beyond speed, distance, and heart rate, the goal is technique metrics from the
+wrist accelerometer: push cadence, glide ratio, a push index, and left/right
+balance.
+
+## Status
+
+- **Done:** all screens, running in the simulator on fake data. These are the
+  Start screen, the SKATE and TECH data pages, Paused (Resume / Save / Discard),
+  the discard confirmation, and the saved summary.
+- **Not yet:** real recording, sensors, and FIT output. A release build shows
+  "Recording not built yet" and won't start.
+
+Targets: `venusqm` (Venu Sq Music) and `venusq` (Venu Sq).
+
+## Setup
+
+You need:
+
+- **Java 17**
+- **The Connect IQ SDK** (9.2 or later) with the Venu Sq / Venu Sq Music device
+  profiles, from the SDK Manager
+- **A developer key** at `developer_key.der` in the repo root. It is gitignored;
+  never commit it.
+
+Full instructions, including the WSL notes, are in
+[docs/development-setup.md](docs/development-setup.md).
+
+## Run it
+
+There are two builds:
+
+| Jungle file | What you get |
+|---|---|
+| `prototype.jungle` | The app driven by fake data, for trying out the screens |
+| `monkey.jungle` | The release build, with no fake data compiled in |
+
+Start the simulator (`connectiq`; on this WSL setup, `ciq-sim`), then:
+
+```bash
+monkeyc -f prototype.jungle -o bin/proto.prg -y developer_key.der -d venusq -l 3
+monkeydo bin/proto.prg venusq
+```
+
+To switch fake-data scenarios (normal, nulls, extremes, gps-lost, low-battery),
+use the simulator's settings editor. Details are in
+[docs/prototype-walkthrough.md](docs/prototype-walkthrough.md).
+
+**Controls:**
+
+| Control | Action |
+|---|---|
+| Top button | Start, pause, resume |
+| Bottom button | Lap |
+| Swipe | Change data page |
+| Tap (on the Paused screen) | Resume, Save, Discard |
+
+## Test
+
+```bash
+monkeyc -f prototype.jungle -o bin/test.prg -y developer_key.der -d venusq -l 3 --unit-test
+monkeydo bin/test.prg venusq -t
+```
+
+Look for `PASSED (...)` at the end. `monkeydo -t` exits with status 1 even when
+every test passes.
+
+To confirm no fake-data code reaches a release build:
+
+```bash
+./tools/check-release-isolation.sh
+```
+
+## Put it on the watch
+
+Build for the Music edition:
+
+```bash
+monkeyc -f prototype.jungle -o bin/app.prg -y developer_key.der -d venusqm -l 3
+```
+
+Then connect the watch by USB, copy `bin/app.prg` to `GARMIN/APPS/`, and eject.
+The prototype records nothing, so don't use it for a real skate.
+
+## Project layout
+
+```
+source/      app code: session state, views, delegates, fake data
+tests/       unit tests (run in the simulator)
+resources/   strings and the launcher icon
+resources-prototype/   settings that only the prototype build includes
+tools/       icon generator, release isolation check
+docs/        design spec, setup guide, walkthrough, plans
+```
+
+## Docs
+
+- [Design spec](docs/2026-08-28-inline-skating-app-design.md) and the
+  [views-first addendum](docs/superpowers/specs/2026-12-04-views-first-prototype-design.md)
+- [Development setup](docs/development-setup.md)
+- [Prototype walkthrough checklist](docs/prototype-walkthrough.md)
