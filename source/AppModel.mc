@@ -43,6 +43,9 @@ class AppModel {
             var distance = snapshot.distance;
             _lapStartMs = elapsed == null ? 0 : elapsed;
             _lapStartM = distance == null ? 0.0 : distance;
+            // The fill above cleared the lap values; recompute so they read 0
+            // now rather than "--" until the next tick.
+            _fillLap();
         } else if (event == SessionState.EV_PAUSE) {
             pausedMenuVisible = true;
         } else if (event == SessionState.EV_RESUME) {

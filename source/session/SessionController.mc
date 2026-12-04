@@ -28,6 +28,20 @@ class SessionController extends Controller {
         return true;
     }
 
+    // The base route (pause, then save, through the state table) first. If the
+    // pause itself fails there is no second chance at exit, so try the save
+    // directly rather than lose the session (spec §1 criterion 3).
+    function saveOnExit() as Boolean {
+        if (Controller.saveOnExit()) {
+            return true;
+        }
+        if (_state == SessionState.STATE_RECORDING && _recorder.save()) {
+            _state = SessionState.STATE_SAVED;
+            return true;
+        }
+        return false;
+    }
+
     function getState() as Number {
         return _state;
     }

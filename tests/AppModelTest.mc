@@ -237,3 +237,18 @@ function testBaseSourceLifecycleIsHarmless(logger as Test.Logger) as Boolean {
     fake.disable();
     return true;
 }
+
+(:test)
+function testLapFieldsReadZeroRightAfterALap(logger as Test.Logger) as Boolean {
+    // The skater looks at the watch right after pressing lap; lap fields must
+    // read 0, not "--", before the next tick.
+    var m = ModelFixtures.model();
+    m.send(SessionState.EV_START);
+    m.tick();
+    m.tick();
+    m.send(SessionState.EV_LAP);
+    TestSupport.assertEq(m.snapshot.lapElapsedMs, 0);
+    TestSupport.assertEq(m.snapshot.lapDistance, 0.0);
+    TestSupport.assertEq(Fields.value(Fields.LAP_TIME, m.snapshot, false, true), "0:00");
+    return true;
+}

@@ -187,3 +187,16 @@ function testFakeControllerAlsoSavesOnExit(logger as Test.Logger) as Boolean {
     TestSupport.assertEq(c.getState(), SessionState.STATE_SAVED);
     return true;
 }
+
+(:test)
+function testSaveOnExitStillSavesIfStopFails(logger as Test.Logger) as Boolean {
+    // At exit there is no second chance: a failed stop must not lose the
+    // session (spec §1 criterion 3 outranks §4.2's state-table route).
+    var r = new RecorderFixtures.TestRecorder();
+    var c = RecorderFixtures.recording(r);
+    r.failing = "stop";
+    Test.assert(c.saveOnExit());
+    TestSupport.assertEq(r.log(), "stop,save");
+    TestSupport.assertEq(c.getState(), SessionState.STATE_SAVED);
+    return true;
+}
