@@ -72,10 +72,10 @@ function testLabelsFit(logger as Test.Logger) as Boolean {
     for (var p = 0; p < pages.size(); p += 1) {
         for (var u = 0; u < 2; u += 1) {
             var statute = u == 1;
-            var heroLabel = FitFixtures.label(Fields.labelId(pages[p].hero, statute));
+            var heroLabel = FitFixtures.label(Fields.heroLabelId(pages[p].hero, statute));
             Test.assert(FitFixtures.width(dc, heroLabel, Fonts.LABEL) <= g.width - 2 * g.insetX);
             for (var f = 0; f < 3; f += 1) {
-                var text = FitFixtures.label(Fields.labelId(pages[p].footer[f], statute));
+                var text = FitFixtures.label(Fields.slotLabelId(pages[p].footer[f]));
                 var w = FitFixtures.width(dc, text, Fonts.LABEL);
                 logger.debug("label '" + text + "' = " + w);
                 Test.assert(w <= g.cellWidth - FitFixtures.PADDING);

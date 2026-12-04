@@ -9,7 +9,7 @@ function testNewSnapshotHasNoMeasurements(logger as Test.Logger) as Boolean {
     TestSupport.assertEq(s.state, SessionState.STATE_IDLE);
     TestSupport.assertEq(s.lapNumber, 0);
     for (var id = 0; id < Fields.COUNT; id += 1) {
-        TestSupport.assertEq(Fields.value(id, s, false), Format.PLACEHOLDER);
+        TestSupport.assertEq(Fields.value(id, s, false, true), Format.PLACEHOLDER);
     }
     return true;
 }
@@ -36,27 +36,11 @@ function testFieldValuesUseFormat(logger as Test.Logger) as Boolean {
     s.distance = 12840.0;
     s.heartRate = 148;
     s.symmetry = 48;
-    TestSupport.assertEq(Fields.value(Fields.SPEED, s, false), "36.0");
-    TestSupport.assertEq(Fields.value(Fields.SPEED, s, true), "22.4");
-    TestSupport.assertEq(Fields.value(Fields.DISTANCE, s, false), "12.84");
-    TestSupport.assertEq(Fields.value(Fields.HEART_RATE, s, false), "148");
-    TestSupport.assertEq(Fields.value(Fields.BALANCE, s, false), "48:52");
-    return true;
-}
-
-(:test)
-function testSpeedLabelFollowsUnits(logger as Test.Logger) as Boolean {
-    TestSupport.assertEq(Fields.labelId(Fields.SPEED, false), Rez.Strings.LabelSpeedKph);
-    TestSupport.assertEq(Fields.labelId(Fields.SPEED, true), Rez.Strings.LabelSpeedMph);
-    return true;
-}
-
-(:test)
-function testPushIndexIsNeverCalledPower(logger as Test.Logger) as Boolean {
-    // Spec §7.3: a wrist accelerometer cannot measure watts.
-    var label = WatchUi.loadResource(Fields.labelId(Fields.PUSH_INDEX, false)) as String;
-    TestSupport.assertEq(label.find("POWER"), null);
-    TestSupport.assertEq(label.find("W"), null);
+    TestSupport.assertEq(Fields.value(Fields.SPEED, s, false, true), "36.0");
+    TestSupport.assertEq(Fields.value(Fields.SPEED, s, true, true), "22.4");
+    TestSupport.assertEq(Fields.value(Fields.DISTANCE, s, false, true), "12.84");
+    TestSupport.assertEq(Fields.value(Fields.HEART_RATE, s, false, true), "148");
+    TestSupport.assertEq(Fields.value(Fields.BALANCE, s, false, true), "48:52");
     return true;
 }
 

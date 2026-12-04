@@ -57,7 +57,7 @@ function testBaseSourceReportsNothing(logger as Test.Logger) as Boolean {
     s.heartRate = 150;
     new Source().fill(s);
     for (var id = 0; id < Fields.COUNT; id += 1) {
-        TestSupport.assertEq(Fields.value(id, s, false), Format.PLACEHOLDER);
+        TestSupport.assertEq(Fields.value(id, s, false, true), Format.PLACEHOLDER);
     }
     return true;
 }
@@ -95,8 +95,9 @@ function testNormalHasValuesWhileRecording(logger as Test.Logger) as Boolean {
     var source = new FakeSource(Scenario.NORMAL, 1);
     var s = FakeFixtures.snapshotIn(SessionState.STATE_RECORDING);
     FakeFixtures.fillTimes(source, s, 3);
-    for (var id = 0; id < Fields.COUNT; id += 1) {
-        Test.assert(!Fields.value(id, s, false).equals(Format.PLACEHOLDER));
+    // The first eight fields; the next task extends the fake to the rest.
+    for (var id = 0; id < Fields.MAX_SPEED; id += 1) {
+        Test.assert(!Fields.value(id, s, false, true).equals(Format.PLACEHOLDER));
     }
     return true;
 }
@@ -118,7 +119,7 @@ function testNullsLeavesEveryValueNull(logger as Test.Logger) as Boolean {
     var s = FakeFixtures.snapshotIn(SessionState.STATE_RECORDING);
     FakeFixtures.fillTimes(source, s, 3);
     for (var id = 0; id < Fields.COUNT; id += 1) {
-        TestSupport.assertEq(Fields.value(id, s, false), Format.PLACEHOLDER);
+        TestSupport.assertEq(Fields.value(id, s, false, true), Format.PLACEHOLDER);
     }
     TestSupport.assertEq(s.gpsQuality, null);
     TestSupport.assertEq(s.batteryPct, null);
@@ -133,10 +134,10 @@ function testExtremesAreTheWidestValues(logger as Test.Logger) as Boolean {
     var s = FakeFixtures.snapshotIn(SessionState.STATE_RECORDING);
     source.fill(s);
     TestSupport.assertEq(Format.duration(s.elapsedMs), "10:00:01");
-    TestSupport.assertEq(Fields.value(Fields.SPEED, s, false), "199.8");
-    TestSupport.assertEq(Fields.value(Fields.DISTANCE, s, false), "100.0");
-    TestSupport.assertEq(Fields.value(Fields.HEART_RATE, s, false), "199");
-    TestSupport.assertEq(Fields.value(Fields.BALANCE, s, false), "0:100");
+    TestSupport.assertEq(Fields.value(Fields.SPEED, s, false, true), "199.8");
+    TestSupport.assertEq(Fields.value(Fields.DISTANCE, s, false, true), "100.0");
+    TestSupport.assertEq(Fields.value(Fields.HEART_RATE, s, false, true), "199");
+    TestSupport.assertEq(Fields.value(Fields.BALANCE, s, false, true), "0:100");
     return true;
 }
 

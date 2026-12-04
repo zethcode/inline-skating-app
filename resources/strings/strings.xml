@@ -1,16 +1,80 @@
 <strings>
     <string id="AppName">Inline Skate</string>
 
-    <!-- Field labels. Footer labels must fit a 70 px cell in FONT_XTINY (FitTest). -->
-    <string id="LabelSpeedKph">SPEED KM/H</string>
-    <string id="LabelSpeedMph">SPEED MPH</string>
+    <!-- Labels still used by the Start, Paused and Summary screens -->
     <string id="LabelDistance">DIST</string>
     <string id="LabelHeartRate">HR</string>
     <string id="LabelAvgSpeed">AVG</string>
-    <string id="LabelPushCadence">PUSHES/MIN</string>
-    <string id="LabelGlide">GLIDE</string>
-    <string id="LabelPushIndex">PUSH</string>
-    <string id="LabelBalance">L:R</string>
+
+    <!-- Field names: watch menu and phone settings -->
+    <string id="NameSpeed">Speed</string>
+    <string id="NameDistance">Distance</string>
+    <string id="NameHeartRate">Heart rate</string>
+    <string id="NameAvgSpeed">Average speed</string>
+    <string id="NamePushCadence">Push cadence</string>
+    <string id="NameGlide">Glide</string>
+    <string id="NamePushIndex">Push index</string>
+    <string id="NameBalance">Balance L:R</string>
+    <string id="NameMaxSpeed">Max speed</string>
+    <string id="NamePace">Pace</string>
+    <string id="NameMaxHr">Max HR</string>
+    <string id="NameAvgHr">Average HR</string>
+    <string id="NameHrZone">HR zone</string>
+    <string id="NameLapTime">Lap time</string>
+    <string id="NameLapDistance">Lap distance</string>
+    <string id="NameLapAvgSpeed">Lap average speed</string>
+    <string id="NameCalories">Calories</string>
+    <string id="NameTimeOfDay">Time of day</string>
+    <string id="NameMaxPushCadence">Max push cadence</string>
+
+    <!-- Big-slot labels. Must fit the screen width (FitTest). -->
+    <string id="HeroSpeedKph">SPEED KM/H</string>
+    <string id="HeroSpeedMph">SPEED MPH</string>
+    <string id="HeroDistanceKm">DISTANCE KM</string>
+    <string id="HeroDistanceMi">DISTANCE MI</string>
+    <string id="HeroHeartRate">HEART RATE</string>
+    <string id="HeroAvgSpeedKph">AVG SPEED KM/H</string>
+    <string id="HeroAvgSpeedMph">AVG SPEED MPH</string>
+    <string id="HeroPushCadence">PUSHES/MIN</string>
+    <string id="HeroGlide">GLIDE %</string>
+    <string id="HeroPushIndex">PUSH INDEX</string>
+    <string id="HeroBalance">BALANCE L:R</string>
+    <string id="HeroMaxSpeedKph">MAX SPEED KM/H</string>
+    <string id="HeroMaxSpeedMph">MAX SPEED MPH</string>
+    <string id="HeroPaceKm">PACE /KM</string>
+    <string id="HeroPaceMi">PACE /MI</string>
+    <string id="HeroMaxHr">MAX HR</string>
+    <string id="HeroAvgHr">AVG HR</string>
+    <string id="HeroHrZone">HR ZONE</string>
+    <string id="HeroLapTime">LAP TIME</string>
+    <string id="HeroLapDistanceKm">LAP DISTANCE KM</string>
+    <string id="HeroLapDistanceMi">LAP DISTANCE MI</string>
+    <string id="HeroLapAvgSpeedKph">LAP AVG KM/H</string>
+    <string id="HeroLapAvgSpeedMph">LAP AVG MPH</string>
+    <string id="HeroCalories">CALORIES</string>
+    <string id="HeroTimeOfDay">TIME OF DAY</string>
+    <string id="HeroMaxPushCadence">MAX PUSHES/MIN</string>
+
+    <!-- Small-slot labels. Must fit 70 px in FONT_XTINY (FitTest). -->
+    <string id="SlotSpeed">SPEED</string>
+    <string id="SlotDistance">DIST</string>
+    <string id="SlotHeartRate">HR</string>
+    <string id="SlotAvgSpeed">AVG</string>
+    <string id="SlotPushCadence">CAD</string>
+    <string id="SlotGlide">GLIDE</string>
+    <string id="SlotPushIndex">PUSH</string>
+    <string id="SlotBalance">L:R</string>
+    <string id="SlotMaxSpeed">TOP</string>
+    <string id="SlotPace">PACE</string>
+    <string id="SlotMaxHr">TOP HR</string>
+    <string id="SlotAvgHr">AVG HR</string>
+    <string id="SlotHrZone">ZONE</string>
+    <string id="SlotLapTime">LAP</string>
+    <string id="SlotLapDistance">LAP D</string>
+    <string id="SlotLapAvgSpeed">LAP SP</string>
+    <string id="SlotCalories">KCAL</string>
+    <string id="SlotTimeOfDay">CLOCK</string>
+    <string id="SlotMaxPushCadence">PK CAD</string>
 
     <!-- Page titles and header states -->
     <string id="PageSkate">SKATE</string>

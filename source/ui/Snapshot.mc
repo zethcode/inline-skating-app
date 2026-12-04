@@ -23,6 +23,17 @@ class Snapshot {
     var pushIndex      as Number? = null;   // 0-100 index, never watts
     var symmetry       as Number? = null;   // left share in percent, 50 balanced
     var avgPushCadence as Number? = null;
+    var maxSpeed       as Float?  = null;
+    var maxHeartRate   as Number? = null;
+    var hrZone         as Number? = null;   // 0-5, see HrZones
+    var calories       as Number? = null;   // kcal
+    var timeOfDayMin   as Number? = null;   // minutes since midnight
+    var maxPushCadence as Number? = null;
+
+    // Filled by AppModel from elapsed and distance, not by a Source.
+    var lapElapsedMs   as Number? = null;
+    var lapDistance    as Float?  = null;
+    var lapAvgSpeed    as Float?  = null;
 
     function initialize() {
     }
@@ -41,5 +52,14 @@ class Snapshot {
         pushIndex      = null;
         symmetry       = null;
         avgPushCadence = null;
+        maxSpeed       = null;
+        maxHeartRate   = null;
+        hrZone         = null;
+        calories       = null;
+        timeOfDayMin   = null;
+        maxPushCadence = null;
+        lapElapsedMs   = null;
+        lapDistance    = null;
+        lapAvgSpeed    = null;
     }
 }

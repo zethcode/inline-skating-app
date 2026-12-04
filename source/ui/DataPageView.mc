@@ -14,9 +14,11 @@ class DataPageView extends WatchUi.View {
     private var _model   as AppModel;
     private var _geo     as LayoutGeometry.Hero?;
     private var _statute as Boolean = false;
+    private var _is24    as Boolean = true;
 
     // Loaded once in onLayout so onUpdate loads no resources.
-    private var _labels      as Array<String> = [] as Array<String>;
+    // Per page: the hero label, then the three slot labels.
+    private var _labels      as Array<Array<String> > = [] as Array<Array<String> >;
     private var _titles      as Array<String> = [] as Array<String>;
     private var _paused      as String = "";
     private var _autoPaused  as String = "";
@@ -30,11 +32,18 @@ class DataPageView extends WatchUi.View {
 
     function onLayout(dc as Graphics.Dc) as Void {
         _geo = new LayoutGeometry.Hero(dc.getWidth(), dc.getHeight());
-        _statute = System.getDeviceSettings().distanceUnits == System.UNIT_STATUTE;
+        var settings = System.getDeviceSettings();
+        _statute = settings.distanceUnits == System.UNIT_STATUTE;
+        _is24 = settings.is24Hour;
 
-        _labels = [] as Array<String>;
-        for (var id = 0; id < Fields.COUNT; id += 1) {
-            _labels.add(WatchUi.loadResource(Fields.labelId(id, _statute)) as String);
+        _labels = [] as Array<Array<String> >;
+        for (var p = 0; p < _model.pages.size(); p += 1) {
+            var page = _model.pages[p];
+            var labels = [WatchUi.loadResource(Fields.heroLabelId(page.hero, _statute)) as String] as Array<String>;
+            for (var i = 0; i < 3; i += 1) {
+                labels.add(WatchUi.loadResource(Fields.slotLabelId(page.footer[i])) as String);
+            }
+            _labels.add(labels);
         }
         _titles = [] as Array<String>;
         for (var p = 0; p < _model.pages.size(); p += 1) {
@@ -60,19 +69,20 @@ class DataPageView extends WatchUi.View {
 
         // Hero
         dc.setColor(Theme.LABEL, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(g.centerX, g.heroLabelY, Fonts.LABEL, _labels[page.hero], CENTER);
+        var labels = _labels[_model.pageIndex];
+        dc.drawText(g.centerX, g.heroLabelY, Fonts.LABEL, labels[0], CENTER);
         dc.setColor(Theme.VALUE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(g.centerX, g.heroValueY, Fonts.HERO,
-            Fields.value(page.hero, s, _statute), CENTER);
+            Fields.value(page.hero, s, _statute, _is24), CENTER);
 
         // Footer
         for (var i = 0; i < 3; i += 1) {
             var id = page.footer[i];
             var x = g.cellCenterX(i);
             dc.setColor(Theme.LABEL, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(x, g.footerLabelY, Fonts.LABEL, _labels[id], CENTER);
+            dc.drawText(x, g.footerLabelY, Fonts.LABEL, labels[i + 1], CENTER);
             dc.setColor(Theme.VALUE, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(x, g.footerValueY, Fonts.FOOTER, Fields.value(id, s, _statute), CENTER);
+            dc.drawText(x, g.footerValueY, Fonts.FOOTER, Fields.value(id, s, _statute, _is24), CENTER);
         }
 
         _drawPageDots(dc, g);
