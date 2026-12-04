@@ -14,13 +14,11 @@ class PageSpec {
 }
 
 module Pages {
-    // Called once by AppModel. Adding a page is adding an entry here.
-    function all() as Array<PageSpec> {
+    // Builds the two pages from the 8 slot ids (FieldSettings order).
+    function fromSettings(ids as Array<Number>) as Array<PageSpec> {
         return [
-            new PageSpec(Rez.Strings.PageSkate, Fields.SPEED,
-                [Fields.DISTANCE, Fields.HEART_RATE, Fields.AVG_SPEED] as Array<Number>),
-            new PageSpec(Rez.Strings.PageTechnique, Fields.PUSH_CADENCE,
-                [Fields.GLIDE, Fields.PUSH_INDEX, Fields.BALANCE] as Array<Number>)
+            new PageSpec(Rez.Strings.PageSkate, ids[0], [ids[1], ids[2], ids[3]] as Array<Number>),
+            new PageSpec(Rez.Strings.PageTechnique, ids[4], [ids[5], ids[6], ids[7]] as Array<Number>)
         ] as Array<PageSpec>;
     }
 }

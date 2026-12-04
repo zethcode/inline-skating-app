@@ -46,7 +46,7 @@ function testFieldValuesUseFormat(logger as Test.Logger) as Boolean {
 
 (:test)
 function testPagesReferToValidFields(logger as Test.Logger) as Boolean {
-    var pages = Pages.all();
+    var pages = Pages.fromSettings(FieldSettings.defaults());
     TestSupport.assertEq(pages.size(), 2);
     for (var p = 0; p < pages.size(); p += 1) {
         Test.assert(pages[p].hero >= 0 && pages[p].hero < Fields.COUNT);

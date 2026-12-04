@@ -25,7 +25,7 @@ class AppModel {
         _source = source;
         snapshot = new Snapshot();
         snapshot.state = controller.getState();
-        pages = Pages.all();
+        pages = Pages.fromSettings(FieldSettings.read());
     }
 
     // Forwards an event to the controller. On success, updates what the
@@ -87,6 +87,12 @@ class AppModel {
 
     function source() as Source {
         return _source;
+    }
+
+    // Re-reads the slot settings. Called when the Start screen shows, so a
+    // change from the watch menu or the phone applies to the next session.
+    function reloadPages() as Void {
+        pages = Pages.fromSettings(FieldSettings.read());
     }
 
     function currentPage() as PageSpec {

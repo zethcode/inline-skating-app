@@ -1,0 +1,11 @@
+<properties>
+    <!-- Field ids per slot; defaults must match FieldSettings.defaults(). -->
+    <property id="Page0Hero" type="number">0</property>
+    <property id="Page0Slot0" type="number">1</property>
+    <property id="Page0Slot1" type="number">2</property>
+    <property id="Page0Slot2" type="number">3</property>
+    <property id="Page1Hero" type="number">4</property>
+    <property id="Page1Slot0" type="number">5</property>
+    <property id="Page1Slot1" type="number">6</property>
+    <property id="Page1Slot2" type="number">7</property>
+</properties>

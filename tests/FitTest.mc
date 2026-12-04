@@ -68,7 +68,7 @@ function testFooterFitsWidestValues(logger as Test.Logger) as Boolean {
 function testLabelsFit(logger as Test.Logger) as Boolean {
     var dc = FitFixtures.dc();
     var g = new LayoutGeometry.Hero(240, 240);
-    var pages = Pages.all();
+    var pages = Pages.fromSettings(FieldSettings.defaults());
     for (var p = 0; p < pages.size(); p += 1) {
         for (var u = 0; u < 2; u += 1) {
             var statute = u == 1;

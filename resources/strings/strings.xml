@@ -103,6 +103,16 @@
     <string id="UnitKm">km</string>
     <string id="UnitMi">mi</string>
 
+    <!-- Phone settings titles -->
+    <string id="SettingPage0Hero">SKATE page - big</string>
+    <string id="SettingPage0Slot0">SKATE page - left</string>
+    <string id="SettingPage0Slot1">SKATE page - middle</string>
+    <string id="SettingPage0Slot2">SKATE page - right</string>
+    <string id="SettingPage1Hero">TECH page - big</string>
+    <string id="SettingPage1Slot0">TECH page - left</string>
+    <string id="SettingPage1Slot1">TECH page - middle</string>
+    <string id="SettingPage1Slot2">TECH page - right</string>
+
     <!-- Shown by the release build until the real SessionController exists -->
     <string id="ErrNoRecorder">Recording not built yet</string>
 </strings>
