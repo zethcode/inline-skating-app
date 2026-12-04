@@ -126,4 +126,6 @@
 
     <!-- Shown by the release build until the real SessionController exists -->
     <string id="ErrNoRecorder">Recording not built yet</string>
+    <string id="ErrStartFailed">Couldn't start recording</string>
+    <string id="ErrSaveFailed">Save failed - try again</string>
 </strings>
