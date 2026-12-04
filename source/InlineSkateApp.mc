@@ -16,6 +16,7 @@ class InlineSkateApp extends Application.AppBase {
 
     function onStart(state as Dictionary?) as Void {
         var model = new AppModel(makeController(), makeSource());
+        model.source().enable();
         model.tick();
         _model = model;
 
@@ -24,10 +25,17 @@ class InlineSkateApp extends Application.AppBase {
         _timer = timer;
     }
 
+    // The system is closing the app. Any session is kept (spec §11): paused
+    // if needed, then saved. Then GPS and the HR sensor are switched off.
     function onStop(state as Dictionary?) as Void {
         var timer = _timer;
         if (timer != null) {
             timer.stop();
+        }
+        var model = _model;
+        if (model != null) {
+            model.saveOnExit();
+            model.source().disable();
         }
     }
 
@@ -73,12 +81,12 @@ function reloadSource(source as Source) as Void {
 
 (:live)
 function makeController() as Controller {
-    return new Controller();
+    return new SessionController(new GarminRecorder());
 }
 
 (:live)
 function makeSource() as Source {
-    return new Source();
+    return new LiveSource();
 }
 
 (:live)
