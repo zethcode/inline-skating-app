@@ -1,0 +1,106 @@
+import Toybox.Lang;
+import Toybox.Test;
+
+(:test)
+module ModelFixtures {
+    function model() as AppModel {
+        return new AppModel(new FakeController(), new FakeSource(Scenario.NORMAL, 1));
+    }
+}
+
+(:test)
+function testLapCountsOnlyAcceptedLaps(logger as Test.Logger) as Boolean {
+    var m = ModelFixtures.model();
+    Test.assert(!m.send(SessionState.EV_LAP));          // refused in IDLE
+    TestSupport.assertEq(m.snapshot.lapNumber, 0);
+    Test.assert(m.send(SessionState.EV_START));
+    Test.assert(m.send(SessionState.EV_LAP));
+    Test.assert(m.send(SessionState.EV_LAP));
+    TestSupport.assertEq(m.snapshot.lapNumber, 2);
+    return true;
+}
+
+(:test)
+function testPauseShowsMenuAndResumeHidesIt(logger as Test.Logger) as Boolean {
+    var m = ModelFixtures.model();
+    m.send(SessionState.EV_START);
+    Test.assert(!m.pausedMenuVisible);
+    m.send(SessionState.EV_PAUSE);
+    Test.assert(m.pausedMenuVisible);
+    TestSupport.assertEq(m.snapshot.state, SessionState.STATE_PAUSED);
+    m.send(SessionState.EV_RESUME);
+    Test.assert(!m.pausedMenuVisible);
+    return true;
+}
+
+(:test)
+function testRefusedEventChangesNothing(logger as Test.Logger) as Boolean {
+    var m = ModelFixtures.model();
+    m.send(SessionState.EV_START);
+    Test.assert(!m.send(SessionState.EV_SAVE));         // must pause first
+    TestSupport.assertEq(m.state(), SessionState.STATE_RECORDING);
+    Test.assert(!m.pausedMenuVisible);
+    return true;
+}
+
+(:test)
+function testTickCopiesStateThenFills(logger as Test.Logger) as Boolean {
+    var m = ModelFixtures.model();
+    m.send(SessionState.EV_START);
+    m.tick();
+    TestSupport.assertEq(m.snapshot.state, SessionState.STATE_RECORDING);
+    TestSupport.assertEq(m.snapshot.elapsedMs, 1000);
+    return true;
+}
+
+(:test)
+function testPagesWrapBothWays(logger as Test.Logger) as Boolean {
+    var m = ModelFixtures.model();
+    TestSupport.assertEq(m.pageIndex, 0);
+    m.nextPage();
+    TestSupport.assertEq(m.pageIndex, 1);
+    m.nextPage();
+    TestSupport.assertEq(m.pageIndex, 0);
+    m.previousPage();
+    TestSupport.assertEq(m.pageIndex, 1);
+    TestSupport.assertEq(m.currentPage().hero, Fields.PUSH_CADENCE);
+    return true;
+}
+
+(:test)
+function testLapBannerLastsTwoSeconds(logger as Test.Logger) as Boolean {
+    var m = ModelFixtures.model();
+    Test.assert(!m.lapBannerVisible(5000));
+    m.markLap(1000);
+    Test.assert(m.lapBannerVisible(1000));
+    Test.assert(m.lapBannerVisible(2999));
+    Test.assert(!m.lapBannerVisible(3000));
+    return true;
+}
+
+(:test)
+function testScreenForEveryState(logger as Test.Logger) as Boolean {
+    var m = ModelFixtures.model();
+    TestSupport.assertEq(Navigator.screenFor(m), Navigator.SCREEN_START);
+    m.send(SessionState.EV_START);
+    TestSupport.assertEq(Navigator.screenFor(m), Navigator.SCREEN_DATA);
+    m.send(SessionState.EV_PAUSE);
+    TestSupport.assertEq(Navigator.screenFor(m), Navigator.SCREEN_PAUSED);
+    m.pausedMenuVisible = false;                     // bottom button on Paused
+    TestSupport.assertEq(Navigator.screenFor(m), Navigator.SCREEN_DATA);
+    m.send(SessionState.EV_SAVE);
+    TestSupport.assertEq(Navigator.screenFor(m), Navigator.SCREEN_SUMMARY);
+    return true;
+}
+
+(:test)
+function testDiscardedMapsToStart(logger as Test.Logger) as Boolean {
+    // The app exits right after a discard; if a frame is drawn first it must
+    // not be the data page of a session that no longer exists.
+    var m = ModelFixtures.model();
+    m.send(SessionState.EV_START);
+    m.send(SessionState.EV_PAUSE);
+    m.send(SessionState.EV_DISCARD);
+    TestSupport.assertEq(Navigator.screenFor(m), Navigator.SCREEN_START);
+    return true;
+}
