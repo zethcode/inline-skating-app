@@ -160,3 +160,18 @@ function testPausedBandFitsTenHourTimer(logger as Test.Logger) as Boolean {
     Test.assert(Graphics.getFontHeight(Fonts.MENU) <= p.rowHeight);
     return true;
 }
+
+(:test)
+function testErrorMessagesFit(logger as Test.Logger) as Boolean {
+    // Start screen and Paused footer show these across the full width.
+    var dc = FitFixtures.dc();
+    var maxW = 240 - 2 * LayoutGeometry.CORNER_INSET;
+    var messages = [Rez.Strings.ErrStartFailed, Rez.Strings.ErrSaveFailed, Rez.Strings.ErrNoRecorder] as Array<ResourceId>;
+    for (var i = 0; i < messages.size(); i += 1) {
+        var text = FitFixtures.label(messages[i]);
+        var w = FitFixtures.width(dc, text, Fonts.LABEL);
+        logger.debug("error '" + text + "' = " + w + " / " + maxW);
+        Test.assert(w <= maxW);
+    }
+    return true;
+}

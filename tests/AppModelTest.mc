@@ -9,6 +9,19 @@ module ModelFixtures {
 
     // Reports a different value on every fill, whatever the state — like a
     // live source whose Activity.Info resets after session.save().
+    // Reports whatever elapsed time the test sets.
+    class ClockSource extends Source {
+        var nowMs as Number = 0;
+
+        function initialize() {
+            Source.initialize();
+        }
+
+        function fill(s as Snapshot) as Void {
+            s.elapsedMs = nowMs;
+        }
+    }
+
     class CountingSource extends Source {
         var fills as Number = 0;
 
@@ -159,8 +172,8 @@ function testLapRestartsAtEachLap(logger as Test.Logger) as Boolean {
     m.tick();
     m.tick();
     m.tick();
-    var distanceAtLap = m.snapshot.distance as Float;
     m.send(SessionState.EV_LAP);
+    var distanceAtLap = m.snapshot.distance as Float;     // filled fresh at the press
     m.tick();
     m.tick();
     TestSupport.assertEq(m.snapshot.lapElapsedMs, 2000);
@@ -183,5 +196,44 @@ function testLapValuesFollowMissingInputs(logger as Test.Logger) as Boolean {
     TestSupport.assertEq(m.snapshot.lapElapsedMs, 2000);
     TestSupport.assertEq(m.snapshot.lapDistance, null);
     TestSupport.assertEq(m.snapshot.lapAvgSpeed, null);
+    return true;
+}
+
+(:test)
+function testLapStartsFromAFreshFill(logger as Test.Logger) as Boolean {
+    // Lap boundaries use values read at the press, not the last tick's
+    // (real-recording spec §4.4). ClockSource reports whatever time the test
+    // sets, so time can pass between ticks.
+    var clock = new ModelFixtures.ClockSource();
+    var m = new AppModel(new FakeController(), clock);
+    m.send(SessionState.EV_START);
+    clock.nowMs = 1000;
+    m.tick();                                // last tick saw 1000 ms
+    clock.nowMs = 1800;
+    m.send(SessionState.EV_LAP);             // pressed at 1800 ms, between ticks
+    clock.nowMs = 3000;
+    m.tick();
+    TestSupport.assertEq(m.snapshot.lapElapsedMs, 1200);   // a stale start would give 2000
+    return true;
+}
+
+(:test)
+function testSaveOnExitGoesThroughTheController(logger as Test.Logger) as Boolean {
+    var m = ModelFixtures.model();
+    m.send(SessionState.EV_START);
+    Test.assert(m.saveOnExit());
+    TestSupport.assertEq(m.state(), SessionState.STATE_SAVED);
+    TestSupport.assertEq(m.snapshot.state, SessionState.STATE_SAVED);
+    return true;
+}
+
+(:test)
+function testBaseSourceLifecycleIsHarmless(logger as Test.Logger) as Boolean {
+    var source = new Source();
+    source.enable();
+    source.disable();
+    var fake = new FakeSource(Scenario.NORMAL, 1);
+    fake.enable();
+    fake.disable();
     return true;
 }

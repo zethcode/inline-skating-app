@@ -155,6 +155,8 @@ class PausedDelegate extends WatchUi.BehaviorDelegate {
         } else if (row == LayoutGeometry.ROW_SAVE) {
             if (_model.send(SessionState.EV_SAVE)) {
                 Navigator.show(_model);
+            } else {
+                WatchUi.requestUpdate();   // the Paused footer shows why
             }
         } else if (row == LayoutGeometry.ROW_DISCARD) {
             var prompt = WatchUi.loadResource(Rez.Strings.ConfirmDiscard) as String;

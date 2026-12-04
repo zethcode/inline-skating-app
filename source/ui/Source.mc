@@ -13,4 +13,12 @@ class Source {
     function fill(s as Snapshot) as Void {
         s.clearMeasurements();
     }
+
+    // Called on app start and stop. LiveSource turns GPS and the HR sensor on
+    // and off here; sources with nothing to switch inherit these no-ops.
+    function enable() as Void {
+    }
+
+    function disable() as Void {
+    }
 }

@@ -68,6 +68,14 @@ class PausedView extends WatchUi.View {
 
         dc.setColor(Theme.RULE, Graphics.COLOR_TRANSPARENT);
         dc.fillRectangle(0, g.footerTop, g.width, LayoutGeometry.RULE_W);
+        // A failed save takes the footer: the session is kept and Save can
+        // be tapped again (real-recording spec §4.3).
+        var error = _model.lastError();
+        if (error != null) {
+            dc.setColor(Theme.BAD, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(cx, g.footerY, Fonts.LABEL, error, CENTER);
+            return;
+        }
         dc.setColor(Theme.LABEL, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, g.footerY, Fonts.LABEL,
             Format.distance(s.distance, _statute) + " " + _unit + "   "

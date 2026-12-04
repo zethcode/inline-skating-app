@@ -137,3 +137,18 @@ function testEveryFieldInEverySlotRenders(logger as Test.Logger) as Boolean {
     }
     return true;
 }
+
+(:test)
+function testPausedScreenShowsASaveFailure(logger as Test.Logger) as Boolean {
+    var recorder = new RecorderFixtures.TestRecorder();
+    var m = new AppModel(new SessionController(recorder), new FakeSource(Scenario.NORMAL, 1));
+    m.send(SessionState.EV_START);
+    m.tick();
+    m.send(SessionState.EV_PAUSE);
+    recorder.failing = "save";
+    Test.assert(!m.send(SessionState.EV_SAVE));
+    TestSupport.assertEq(m.state(), SessionState.STATE_PAUSED);
+    Test.assert(m.lastError() != null);
+    RenderFixtures.draw(new PausedView(m), 240, 240);
+    return true;
+}

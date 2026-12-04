@@ -36,6 +36,9 @@ class AppModel {
         }
         if (event == SessionState.EV_LAP) {
             snapshot.lapNumber += 1;
+            // Read the lap boundary now, not from the last tick, which can be
+            // up to a second old (real-recording spec §4.4).
+            _source.fill(snapshot);
             var elapsed = snapshot.elapsedMs;
             var distance = snapshot.distance;
             _lapStartMs = elapsed == null ? 0 : elapsed;
@@ -75,6 +78,13 @@ class AppModel {
         if (lapMs != null && lapM != null && lapMs > 0) {
             snapshot.lapAvgSpeed = lapM / (lapMs / 1000.0);
         }
+    }
+
+    // The system is closing the app: keep any session (spec §11).
+    function saveOnExit() as Boolean {
+        var saved = _controller.saveOnExit();
+        snapshot.state = _controller.getState();
+        return saved;
     }
 
     function state() as Number {
