@@ -20,6 +20,14 @@ unit tests run in the simulator.
 
 **Spec:** `docs/2026-08-28-inline-skating-app-design.md`
 
+> **Superseded in part (2026-12-04).** Tasks 3, 5, and 9 are replaced by
+> `docs/superpowers/plans/2026-12-04-views-first-prototype.md`, which implements
+> the design addendum `docs/superpowers/specs/2026-12-04-views-first-prototype-design.md`.
+> `STOPPED_PENDING` and `EV_STOP` no longer exist; Task 8's controller extends
+> `Controller` and accepts save/discard from `PAUSED`; Task 11 edits
+> `DataPageView`, not `MainView`. Tests in this plan that pass nullable values to
+> `Test.assertEqual` do not compile under `-l 3` — use `TestSupport.assertEq`.
+
 ## Global Constraints
 
 - Target devices: `venusqm` (Venu Sq Music) and `venusq` only. Both 240 × 240 rectangular. API level 3.3.6; `minApiLevel` 3.3.0.

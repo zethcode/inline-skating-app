@@ -1,0 +1,98 @@
+# Views-First Prototype — Walkthrough Checklist
+
+Spec: `docs/superpowers/specs/2026-12-04-views-first-prototype-design.md`.
+Run this before calling the views phase done, and again after any view change.
+
+## Setup
+
+```bash
+ciq-sim &                                   # simulator wrapper from the setup guide
+monkeyc -f prototype.jungle -o bin/proto.prg -y developer_key.der -d venusq -l 3
+monkeydo bin/proto.prg venusq
+```
+
+Change scenarios from the simulator menu: **File → Edit Persistent Storage →
+Edit Application.Properties data**, set `FakeScenario` (0 normal, 1 nulls,
+2 extremes, 3 gps-lost, 4 low-battery) and `FakeTenX`, then save. The app's
+`onSettingsChanged` reloads the script; if the screen does not change within a
+second, relaunch with `monkeydo`.
+
+Simulator controls on Venu Sq: the upper right button is START (`KEY_ENTER`),
+the lower right button is BACK (`KEY_ESC`), holding BACK is MENU. Click the
+screen to tap; drag vertically to swipe.
+
+## 1. Screens × scenarios — do on `venusq`, then repeat on `venusqm`
+
+For every cell: nothing clipped, nothing overlapping, `--` where a value is
+missing and never `0` in its place.
+
+| Screen | normal | nulls | extremes | gps-lost | low-battery |
+|---|---|---|---|---|---|
+| Start | [ ] | [ ] | [ ] | [ ] | [ ] |
+| Data page — SKATE | [ ] | [ ] | [ ] | [ ] | [ ] |
+| Data page — TECH | [ ] | [ ] | [ ] | [ ] | [ ] |
+| Data page while paused | [ ] | [ ] | [ ] | [ ] | [ ] |
+| Paused | [ ] | [ ] | [ ] | [ ] | [ ] |
+| Discard confirm | [ ] | — | — | — | — |
+| Saved summary | [ ] | [ ] | [ ] | [ ] | [ ] |
+
+Scenario-specific things to see:
+- **normal:** Start screen GPS goes amber "GPS SEARCHING" → green "GPS READY" after ~5 s.
+- **nulls:** every value cell shows `--`; the timer still runs; the GPS dot is red.
+- **extremes:** timer `10:00:xx`, hero `199.8`, footer `100.0`, `199`, `0:100` — all fully visible.
+- **gps-lost:** header dot alternates green and red every 10 s; recording continues.
+- **low-battery:** header shows `BAT 12%` in red; Start screen battery text is red.
+
+## 2. Input table — addendum §4.2
+
+| # | Screen | Action | Expected | ✓ |
+|---|---|---|---|---|
+| 1 | Start | START | Data page, timer running | [ ] |
+| 2 | Start | BACK | App exits | [ ] |
+| 3 | Data | Swipe up / down | Page changes; dots follow; wraps both ways | [ ] |
+| 4 | Data | BACK | Vibrates; green "LAP n" banner for ~2 s; n counts up | [ ] |
+| 5 | Data | Tap screen | Nothing happens | [ ] |
+| 6 | Data | Hold BACK | Nothing happens; app does not exit | [ ] |
+| 7 | Data | START | Paused screen; timer frozen | [ ] |
+| 8 | Paused | START | Data page; timer resumes from the frozen value | [ ] |
+| 9 | Paused | Tap Resume | Same as #8 | [ ] |
+| 10 | Paused | BACK | Data page with amber PAUSED header; timer still frozen | [ ] |
+| 11 | Data (paused) | BACK | Back to Paused screen | [ ] |
+| 12 | Data (paused) | START | Resumes recording | [ ] |
+| 13 | Paused | Tap Discard → No | Back on Paused; session intact | [ ] |
+| 14 | Paused | Tap Discard → Yes | App exits | [ ] |
+| 15 | Paused | Tap Save | Saved summary with the session's values | [ ] |
+| 16 | Summary | Any button or tap | App exits | [ ] |
+| 17 | Paused | Tap the PAUSED band or footer line | Nothing happens | [ ] |
+
+## 3. Memory — on `venusq` only (the 128 KB device)
+
+With the prototype recording on a data page, open **File → View Memory** in the
+simulator and record:
+
+| Screen | Current | Peak | Date |
+|---|---|---|---|
+| Data page (normal, recording 1 min) | | | |
+| Paused | | | |
+
+Spec §4 budgets ≤ 30 KB for UI and framework overhead. Fake data adds a little
+that the release build does not carry, so treat the figure as an upper bound.
+
+## 4. Release build
+
+```bash
+./tools/check-release-isolation.sh
+```
+
+Expected: `Release isolation OK`. The release build shows "Recording not built
+yet" in red on its Start screen and refuses to start; that is correct until the
+real `SessionController` exists.
+
+## 5. On the wrist (prototype build, not for real skating)
+
+- [ ] Hero speed readable at arm's length outdoors in direct sun, while walking.
+- [ ] Footer values readable at a glance.
+- [ ] Paused-screen rows hittable first time with a damp finger.
+- [ ] Top and bottom buttons do what §2 says without looking at the watch.
+
+Signed off by: ______  Date: ______
