@@ -18,13 +18,18 @@ module Scenario {
 (:fake_data)
 class FakeSource extends Source {
 
-    const TEN_HOURS_MS = 36000000;
+    const TEN_HOURS_MS     = 36000000;
+    const CLOCK_START_MIN  = 14 * 60 + 5;    // the fake clock starts at 14:05
+    const KCAL_PER_MIN     = 10;
 
     private var _scenario  as Number;
     private var _scale     as Number;
     private var _tick      as Number = 0;
     private var _elapsedMs as Number = 0;
     private var _distanceM as Float  = 0.0;
+    private var _maxSpeed  as Float  = 0.0;
+    private var _maxHr     as Number = 0;
+    private var _maxPush   as Number = 0;
 
     // Reads the scenario chosen in the simulator's app-settings editor.
     static function fromProperties() as FakeSource {
@@ -51,6 +56,9 @@ class FakeSource extends Source {
         _tick      = 0;
         _elapsedMs = 0;
         _distanceM = 0.0;
+        _maxSpeed  = 0.0;
+        _maxHr     = 0;
+        _maxPush   = 0;
     }
 
     function fill(s as Snapshot) as Void {
@@ -75,7 +83,10 @@ class FakeSource extends Source {
         _distanceM += speed * _scale;
         s.speed      = speed;
         s.distance   = _distanceM;
-        s.heartRate  = moving ? 135 + _wave(30) : 96;
+        var hr = moving ? 135 + _wave(30) : 96;
+        s.heartRate  = hr;
+        s.hrZone     = HrZones.zoneFor(hr, _zones());
+        s.timeOfDayMin = CLOCK_START_MIN + (_tick * _scale) / 60;
         s.gpsQuality = _gps();
         s.batteryPct = _scenario == Scenario.LOW_BATTERY ? 12 : 78;
 
@@ -85,7 +96,16 @@ class FakeSource extends Source {
         }
 
         if (s.state != SessionState.STATE_IDLE) {
-            s.pushCadence    = moving ? 52 + _wave(16) : 0;
+            if (speed > _maxSpeed) { _maxSpeed = speed; }
+            if (hr > _maxHr) { _maxHr = hr; }
+            s.maxSpeed     = _maxSpeed;
+            s.maxHeartRate = _maxHr;
+            s.calories     = _elapsedMs / 60000 * KCAL_PER_MIN;
+
+            var push = moving ? 52 + _wave(16) : 0;
+            if (push > _maxPush) { _maxPush = push; }
+            s.pushCadence    = push;
+            s.maxPushCadence = _maxPush;
             s.glideRatio     = 60 + _wave(10);
             s.pushIndex      = 65 + _wave(12);
             s.symmetry       = 46 + _wave(8);
@@ -108,6 +128,17 @@ class FakeSource extends Source {
         s.pushIndex      = 100;
         s.symmetry       = 0;           // "0:100"
         s.avgPushCadence = 199;
+        s.maxSpeed       = 55.5;
+        s.maxHeartRate   = 199;
+        s.hrZone         = 5;
+        s.calories       = 9999;
+        s.timeOfDayMin   = 23 * 60 + 59;
+        s.maxPushCadence = 199;
+    }
+
+    // Plausible profile zones: the zone-1 floor through max HR.
+    private function _zones() as Array<Number> {
+        return [100, 120, 140, 160, 175, 195] as Array<Number>;
     }
 
     private function _gps() as Number {

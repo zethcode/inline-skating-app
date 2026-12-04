@@ -16,6 +16,10 @@ class AppModel {
     private var _source         as Source;
     private var _lapBannerUntil as Number = 0;
 
+    // Elapsed time and distance when the current lap began (spec §3.3).
+    private var _lapStartMs as Number = 0;
+    private var _lapStartM  as Float  = 0.0;
+
     function initialize(controller as Controller, source as Source) {
         _controller = controller;
         _source = source;
@@ -32,6 +36,10 @@ class AppModel {
         }
         if (event == SessionState.EV_LAP) {
             snapshot.lapNumber += 1;
+            var elapsed = snapshot.elapsedMs;
+            var distance = snapshot.distance;
+            _lapStartMs = elapsed == null ? 0 : elapsed;
+            _lapStartM = distance == null ? 0.0 : distance;
         } else if (event == SessionState.EV_PAUSE) {
             pausedMenuVisible = true;
         } else if (event == SessionState.EV_RESUME) {
@@ -51,6 +59,22 @@ class AppModel {
             return;
         }
         _source.fill(snapshot);
+        _fillLap();
+    }
+
+    // Lap values follow elapsed and distance; before the first lap the lap is
+    // the whole session. A missing input leaves what depends on it null.
+    private function _fillLap() as Void {
+        var elapsed = snapshot.elapsedMs;
+        var distance = snapshot.distance;
+        var lapMs = elapsed == null ? null : elapsed - _lapStartMs;
+        var lapM = distance == null ? null : distance - _lapStartM;
+        snapshot.lapElapsedMs = lapMs;
+        snapshot.lapDistance = lapM;
+        snapshot.lapAvgSpeed = null;
+        if (lapMs != null && lapM != null && lapMs > 0) {
+            snapshot.lapAvgSpeed = lapM / (lapMs / 1000.0);
+        }
     }
 
     function state() as Number {

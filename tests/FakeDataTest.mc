@@ -95,8 +95,11 @@ function testNormalHasValuesWhileRecording(logger as Test.Logger) as Boolean {
     var source = new FakeSource(Scenario.NORMAL, 1);
     var s = FakeFixtures.snapshotIn(SessionState.STATE_RECORDING);
     FakeFixtures.fillTimes(source, s, 3);
-    // The first eight fields; the next task extends the fake to the rest.
-    for (var id = 0; id < Fields.MAX_SPEED; id += 1) {
+    // Lap values come from AppModel, not the source; everything else is filled.
+    for (var id = 0; id < Fields.COUNT; id += 1) {
+        if (id == Fields.LAP_TIME || id == Fields.LAP_DISTANCE || id == Fields.LAP_AVG_SPEED) {
+            continue;
+        }
         Test.assert(!Fields.value(id, s, false, true).equals(Format.PLACEHOLDER));
     }
     return true;
@@ -138,6 +141,12 @@ function testExtremesAreTheWidestValues(logger as Test.Logger) as Boolean {
     TestSupport.assertEq(Fields.value(Fields.DISTANCE, s, false, true), "100.0");
     TestSupport.assertEq(Fields.value(Fields.HEART_RATE, s, false, true), "199");
     TestSupport.assertEq(Fields.value(Fields.BALANCE, s, false, true), "0:100");
+    TestSupport.assertEq(Fields.value(Fields.MAX_SPEED, s, false, true), "199.8");
+    TestSupport.assertEq(Fields.value(Fields.MAX_HR, s, false, true), "199");
+    TestSupport.assertEq(Fields.value(Fields.HR_ZONE, s, false, true), "5");
+    TestSupport.assertEq(Fields.value(Fields.CALORIES, s, false, true), "9999");
+    TestSupport.assertEq(Fields.value(Fields.TIME_OF_DAY, s, false, true), "23:59");
+    TestSupport.assertEq(Fields.value(Fields.MAX_PUSH_CADENCE, s, false, true), "199");
     return true;
 }
 
@@ -186,5 +195,33 @@ function testResetRestartsTheScript(logger as Test.Logger) as Boolean {
     source.fill(s);
     TestSupport.assertEq(s.elapsedMs, 1000);
     TestSupport.assertEq(s.heartRate, null);
+    return true;
+}
+
+(:test)
+function testMaxesTrackAndHoldThroughPause(logger as Test.Logger) as Boolean {
+    var source = new FakeSource(Scenario.NORMAL, 1);
+    var s = FakeFixtures.snapshotIn(SessionState.STATE_RECORDING);
+    FakeFixtures.fillTimes(source, s, 12);
+    var topSpeed = s.maxSpeed;
+    var topHr = s.maxHeartRate;
+    Test.assert(topSpeed != null && (topSpeed as Float) >= 5.5);
+    s.state = SessionState.STATE_PAUSED;
+    FakeFixtures.fillTimes(source, s, 3);
+    TestSupport.assertEq(s.maxSpeed, topSpeed);     // stopping does not lower a max
+    TestSupport.assertEq(s.maxHeartRate, topHr);
+    return true;
+}
+
+(:test)
+function testIdleHasClockAndZoneButNoSessionTotals(logger as Test.Logger) as Boolean {
+    var source = new FakeSource(Scenario.NORMAL, 1);
+    var s = FakeFixtures.snapshotIn(SessionState.STATE_IDLE);
+    source.fill(s);
+    Test.assert(s.timeOfDayMin != null);
+    Test.assert(s.hrZone != null);
+    TestSupport.assertEq(s.maxSpeed, null);
+    TestSupport.assertEq(s.calories, null);
+    TestSupport.assertEq(s.maxPushCadence, null);
     return true;
 }

@@ -138,3 +138,50 @@ function testSavedSnapshotIsFrozen(logger as Test.Logger) as Boolean {
     TestSupport.assertEq(m.snapshot.state, SessionState.STATE_SAVED);
     return true;
 }
+
+(:test)
+function testLapBeforeFirstLapIsTheWholeSession(logger as Test.Logger) as Boolean {
+    var m = ModelFixtures.model();
+    m.send(SessionState.EV_START);
+    m.tick();
+    m.tick();
+    m.tick();
+    TestSupport.assertEq(m.snapshot.lapElapsedMs, m.snapshot.elapsedMs);
+    TestSupport.assertEq(m.snapshot.lapDistance, m.snapshot.distance);
+    Test.assert(m.snapshot.lapAvgSpeed != null);
+    return true;
+}
+
+(:test)
+function testLapRestartsAtEachLap(logger as Test.Logger) as Boolean {
+    var m = ModelFixtures.model();
+    m.send(SessionState.EV_START);
+    m.tick();
+    m.tick();
+    m.tick();
+    var distanceAtLap = m.snapshot.distance as Float;
+    m.send(SessionState.EV_LAP);
+    m.tick();
+    m.tick();
+    TestSupport.assertEq(m.snapshot.lapElapsedMs, 2000);
+    var lapDistance = m.snapshot.lapDistance as Float;
+    var expected = (m.snapshot.distance as Float) - distanceAtLap;
+    Test.assert((lapDistance - expected).abs() < 0.001);
+    m.send(SessionState.EV_LAP);
+    m.tick();
+    TestSupport.assertEq(m.snapshot.lapElapsedMs, 1000);
+    return true;
+}
+
+(:test)
+function testLapValuesFollowMissingInputs(logger as Test.Logger) as Boolean {
+    // The nulls scenario still runs the timer but has no distance.
+    var m = new AppModel(new FakeController(), new FakeSource(Scenario.NULLS, 1));
+    m.send(SessionState.EV_START);
+    m.tick();
+    m.tick();
+    TestSupport.assertEq(m.snapshot.lapElapsedMs, 2000);
+    TestSupport.assertEq(m.snapshot.lapDistance, null);
+    TestSupport.assertEq(m.snapshot.lapAvgSpeed, null);
+    return true;
+}
