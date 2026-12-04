@@ -113,3 +113,30 @@ real `SessionController` exists.
 | 12 | During a session (recording, then paused), change a slot in the app-settings editor | Pages and the running timer/laps unchanged; the change appears at the next Start screen | [ ] |
 
 Signed off by: ______  Date: ______
+
+## 7. Real recording on the watch — release build (real-recording spec §7)
+
+This uses the **release** build (`monkey.jungle`), which records for real.
+
+```bash
+monkeyc -f monkey.jungle -o bin/app.prg -y developer_key.der -d venusqm -l 3
+```
+
+Copy `bin/app.prg` to `GARMIN/APPS/` on the watch over USB and eject. Outdoors:
+
+| # | Action | Expected | ✓ |
+|---|---|---|---|
+| 1 | Open the app; wait on the Start screen | GPS goes amber → green; HR and battery are real | [ ] |
+| 2 | START; skate or walk 2–3 minutes | Timer, speed, distance and HR move; time of day is right | [ ] |
+| 3 | BACK once mid-way | Lap banner; LAP fields restart from 0 | [ ] |
+| 4 | START to pause, wait 20 s, START to resume | Timer stops while paused, then continues | [ ] |
+| 5 | Pause → tap Save | Saved summary with this session's time, distance, avg speed, avg HR | [ ] |
+| 6 | Sync with Garmin Connect | The activity appears | [ ] |
+| 7 | In Connect: activity type | **Inline Skating** — if it says "Other", stop and record it (spec §6.1) | [ ] |
+| 8 | In Connect: name, time, distance, HR, laps | "Inline Skate"; values plausible; 2 laps | [ ] |
+| 9 | Start a second session, pause, tap Discard → Yes | No second activity appears in Connect | [ ] |
+
+Leaving the app mid-session cannot be done by hand (no button exits during a
+session); the save-on-exit path is covered by unit tests.
+
+Connect activity type: ______  Signed off by: ______  Date: ______

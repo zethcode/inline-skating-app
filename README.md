@@ -16,8 +16,13 @@ balance.
   max speed, HR, HR zone, lap time, calories, time of day, technique metrics, and
   more). Change them on the watch (⚙ on the Start screen) or in the Garmin
   Connect phone app.
-- **Not yet:** real recording, sensors, and FIT output. A release build shows
-  "Recording not built yet" and won't start.
+- **Done:** real recording in the release build — start, pause, lap, save,
+  discard — with live speed, distance, heart rate, HR zone, calories and time
+  of day. Sessions are recorded with the Inline Skating sport type; that
+  Garmin Connect files them that way is checked in walkthrough §7.
+- **Not yet:** auto-lap and auto-pause; the technique metrics (push cadence,
+  glide, push index, balance), which show `--` until the accelerometer
+  pipeline exists.
 
 Targets: `venusqm` (Venu Sq Music) and `venusq` (Venu Sq).
 
@@ -41,7 +46,7 @@ There are two builds:
 | Jungle file | What you get |
 |---|---|
 | `prototype.jungle` | The app driven by fake data, for trying out the screens |
-| `monkey.jungle` | The release build, with no fake data compiled in |
+| `monkey.jungle` | The release build: records for real, no fake data |
 
 Start the simulator (`connectiq`; on this WSL setup, `ciq-sim`), then:
 
@@ -89,7 +94,8 @@ monkeyc -f prototype.jungle -o bin/app.prg -y developer_key.der -d venusqm -l 3
 ```
 
 Then connect the watch by USB, copy `bin/app.prg` to `GARMIN/APPS/`, and eject.
-The prototype records nothing, so don't use it for a real skate.
+The prototype records nothing, so don't use it for a real skate. To record
+for real, build `monkey.jungle` instead and copy that `.prg`.
 
 ## Project layout
 

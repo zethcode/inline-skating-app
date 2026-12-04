@@ -27,6 +27,11 @@ unit tests run in the simulator.
 > `Controller` and accepts save/discard from `PAUSED`; Task 11 edits
 > `DataPageView`, not `MainView`. Tests in this plan that pass nullable values to
 > `Test.assertEqual` do not compile under `-l 3` — use `TestSupport.assertEq`.
+>
+> **Superseded further (2026-12-05).** Tasks 2, 8 and the recording parts of 11
+> are replaced by `docs/superpowers/plans/2026-12-05-real-recording.md`. The
+> permission list there adds `Fit`, which ActivityRecording requires. Tasks 7,
+> 10 and the auto-lap/auto-pause parts of 11 move to later sub-projects.
 
 ## Global Constraints
 
