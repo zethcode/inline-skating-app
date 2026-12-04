@@ -6,6 +6,21 @@ module ModelFixtures {
     function model() as AppModel {
         return new AppModel(new FakeController(), new FakeSource(Scenario.NORMAL, 1));
     }
+
+    // Reports a different value on every fill, whatever the state — like a
+    // live source whose Activity.Info resets after session.save().
+    class CountingSource extends Source {
+        var fills as Number = 0;
+
+        function initialize() {
+            Source.initialize();
+        }
+
+        function fill(s as Snapshot) as Void {
+            fills += 1;
+            s.elapsedMs = fills * 1000;
+        }
+    }
 }
 
 (:test)
@@ -102,5 +117,24 @@ function testDiscardedMapsToStart(logger as Test.Logger) as Boolean {
     m.send(SessionState.EV_PAUSE);
     m.send(SessionState.EV_DISCARD);
     TestSupport.assertEq(Navigator.screenFor(m), Navigator.SCREEN_START);
+    return true;
+}
+
+(:test)
+function testSavedSnapshotIsFrozen(logger as Test.Logger) as Boolean {
+    // The summary must keep showing the session that was saved, even if the
+    // source reports something else afterwards.
+    var source = new ModelFixtures.CountingSource();
+    var m = new AppModel(new FakeController(), source);
+    m.send(SessionState.EV_START);
+    m.tick();
+    m.send(SessionState.EV_PAUSE);
+    m.tick();
+    var saved = m.snapshot.elapsedMs;
+    m.send(SessionState.EV_SAVE);
+    m.tick();
+    m.tick();
+    TestSupport.assertEq(m.snapshot.elapsedMs, saved);
+    TestSupport.assertEq(m.snapshot.state, SessionState.STATE_SAVED);
     return true;
 }

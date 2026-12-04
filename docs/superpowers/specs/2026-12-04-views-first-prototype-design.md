@@ -123,7 +123,7 @@ never offers save or discard.
 |---|---|---|---|---|
 | Start (IDLE) | Start | Exit app | — | — |
 | Data pages (RECORDING) | Pause → Paused screen | Lap: vibrate + "LAP n" banner for 2 s | Next / previous page | — |
-| Paused | Resume | Back to data pages, still paused | — | Save / Discard rows |
+| Paused | Resume | Back to data pages, still paused | — | Resume / Save / Discard rows |
 | Data pages (PAUSED) | Resume | Back to Paused screen | Next / previous page | — |
 | Discard confirm | System Confirmation: No → Paused; Yes → discard and exit | | | |
 | Saved summary | Exit | Exit | — | Exit |
@@ -131,8 +131,9 @@ never offers save or discard.
 The bottom button never exits the app while a session exists. Spec §11's
 "save in `onStop`" rule still covers the app being killed.
 
-Touch reaches Save and Discard only. Neither is destructive on its own: Save
-keeps the data, and Discard requires the confirmation. Spec §6.3's rule that
+Touch reaches the three Paused rows only — Resume, Save, Discard (§3). None is
+destructive on its own: Resume and Save keep the data, and Discard requires the
+confirmation. Spec §6.3's rule that
 touch is never safety-critical therefore holds.
 
 ---

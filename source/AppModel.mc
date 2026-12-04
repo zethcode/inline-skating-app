@@ -41,9 +41,15 @@ class AppModel {
         return true;
     }
 
-    // Called once per second by the app timer.
+    // Called once per second by the app timer. After a save or discard the
+    // snapshot is frozen: the summary shows the session that was saved, not
+    // whatever a live source reports once the session is gone.
     function tick() as Void {
-        snapshot.state = _controller.getState();
+        var state = _controller.getState();
+        snapshot.state = state;
+        if (state == SessionState.STATE_SAVED || state == SessionState.STATE_DISCARDED) {
+            return;
+        }
         _source.fill(snapshot);
     }
 
