@@ -272,3 +272,28 @@ scenarios; the menu root, a page menu, and the picker built without error.
 - Change a slot in the phone app (or the simulator's app-settings editor) and
   see it on the next Start screen.
 - Reset to defaults: confirm restores; cancel changes nothing.
+
+---
+
+## 8. Refinements found while planning (2026-12-04)
+
+Measured or compiled on `venusq` with SDK 9.3.0. Where these differ from §1–§7,
+this section wins.
+
+- **Small-slot labels** (each within 70 px in `FONT_XTINY`): SPEED, DIST, HR,
+  AVG, CAD (push cadence), GLIDE, PUSH, L:R, TOP (max speed), PACE, TOP HR (70),
+  AVG HR (70), ZONE, LAP, LAP D, LAP SP (67), KCAL, CLOCK (64), PK CAD (70).
+  "MAX HR" (74), "LAP DIST" (85), "LAP AVG" (81) and "TOP CAD" (83) were too wide.
+- **Lap time of 10 hours or more drops its seconds** (`10:00`). `10:00:01` is
+  76 px even in the smallest slot font; `9:59:59` steps down and fits (65 px).
+- **Pace has no 59:59 cut-off.** The 0.5 m/s floor already caps the slowest pace
+  shown at 33:20 /km and 53:39 /mi, so a separate check could never fire.
+- **Font step-down** is `Fonts.pick(dc, text, fonts, maxWidth)`, which measures
+  with the real `Dc`. `FitTest` calls the same function, so the test checks
+  exactly what the view draws. It replaces §6's separate pure `fitFont`.
+- `LayoutGeometry.Hero` gains `heroMaxWidth` (220) and `slotMaxWidth` (70);
+  `LayoutGeometry.Start` holds the ⚙ position and its corner hit area.
+- `StartDelegate` takes the `StartView`, so a tap can ask whether it hit the ⚙.
+- A phone edit applies immediately on the Start screen (`onSettingsChanged`
+  reloads the pages while IDLE), and otherwise at the next Start screen.
+- `Array.lastIndexOf` does not exist at API 3.3; tests count occurrences instead.
