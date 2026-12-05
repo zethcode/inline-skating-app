@@ -154,7 +154,9 @@ class DataPageView extends WatchUi.View {
 
     private function _drawHeader(dc as Graphics.Dc, g as LayoutGeometry.Hero, s as Snapshot) as Void {
         dc.setColor(Status.gpsColor(s.gpsQuality), Graphics.COLOR_TRANSPARENT);
-        dc.fillCircle(g.headerDotX, g.headerCenterY, 6);
+        var time = Format.duration(s.elapsedMs);
+        dc.fillCircle(g.headerDotX(dc.getTextWidthInPixels(time, Fonts.HEADER)), g.headerCenterY,
+            LayoutGeometry.GPS_DOT_R);
 
         var mode = Status.headerMode(s);
         var title = _titles[_model.pageIndex];
@@ -173,8 +175,7 @@ class DataPageView extends WatchUi.View {
         dc.drawText(g.headerTitleX, g.headerCenterY, Fonts.LABEL, title, LEFT);
 
         dc.setColor(Theme.VALUE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(g.headerTimeX, g.headerCenterY, Fonts.HEADER,
-            Format.duration(s.elapsedMs), RIGHT);
+        dc.drawText(g.headerTimeX, g.headerCenterY, Fonts.HEADER, time, RIGHT);
     }
 
     private function _drawRules(dc as Graphics.Dc, g as LayoutGeometry.Hero, page as PageSpec) as Void {

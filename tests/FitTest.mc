@@ -19,6 +19,15 @@ module FitFixtures {
         return dc.getTextWidthInPixels(text, font);
     }
 
+    // A VCENTER-drawn line of height `h` at `y` covers top(y, h)..bottom(y, h).
+    function top(y as Number, h as Number) as Number {
+        return y - h / 2;
+    }
+
+    function bottom(y as Number, h as Number) as Number {
+        return y - h / 2 + h;
+    }
+
     function label(id as ResourceId) as String {
         return WatchUi.loadResource(id) as String;
     }
@@ -125,27 +134,67 @@ function testEveryLabelFits(logger as Test.Logger) as Boolean {
 }
 
 (:test)
-function testValuesSitBetweenLabelAndEdge(logger as Test.Logger) as Boolean {
-    // Vertical fit for the largest font of each role; smaller fonts are shorter.
+function testTopRegionsNeverOverlap(logger as Test.Logger) as Boolean {
+    // Every font a value can step down to, boxed by its full height
+    // (restyle spec §3.3–3.5). Boxes may touch; they may not overlap.
     var g = new LayoutGeometry.Hero(240, 240);
     var labelH = Graphics.getFontHeight(Fonts.LABEL);
-    var heroH = Graphics.getFontHeight(Fonts.heroList()[0]);
-    Test.assert(g.heroValueY - heroH / 2 >= g.heroLabelY + labelH / 2);
-    Test.assert(g.heroValueY + heroH / 2 <= g.heroBottom);
-    var slotH = Graphics.getFontHeight(Fonts.slotList()[0]);
-    Test.assert(g.footerValueY - slotH / 2 >= g.footerLabelY + labelH / 2);
-    Test.assert(g.footerValueY + slotH / 2 <= g.dotsY - FitFixtures.PADDING);
+    var hero = Fonts.heroList();
+    for (var i = 0; i < hero.size(); i += 1) {
+        var h = Graphics.getFontHeight(hero[i]);
+        // SKATE: value, then the unit line, then the rule.
+        Test.assert(FitFixtures.top(g.heroNumY, h) >= g.heroTop);
+        Test.assert(FitFixtures.bottom(g.heroNumY, h) <= FitFixtures.top(g.heroUnitY, labelH));
+        // HEART: "ZONE n", then the heart rate, inside the band.
+        Test.assert(FitFixtures.bottom(g.heroLabelY, labelH) <= FitFixtures.top(g.heroValueY, h));
+        Test.assert(FitFixtures.bottom(g.heroValueY, h) <= g.heroBottom);
+    }
+    Test.assert(FitFixtures.bottom(g.heroUnitY, labelH) <= g.heroBottom);
+    var duo = Fonts.duoList();
+    for (var i = 0; i < duo.size(); i += 1) {
+        var h = Graphics.getFontHeight(duo[i]);
+        // STATS with a unit: value, title, unit.
+        Test.assert(FitFixtures.top(g.duoValueY, h) >= g.heroTop);
+        Test.assert(FitFixtures.bottom(g.duoValueY, h) <= FitFixtures.top(g.duoTitleY, labelH));
+        // STATS without one: value and title.
+        Test.assert(FitFixtures.top(g.duoPairValueY, h) >= g.heroTop);
+        Test.assert(FitFixtures.bottom(g.duoPairValueY, h) <= FitFixtures.top(g.duoPairTitleY, labelH));
+    }
+    Test.assert(FitFixtures.bottom(g.duoTitleY, labelH) <= FitFixtures.top(g.duoUnitY, labelH));
+    Test.assert(FitFixtures.bottom(g.duoUnitY, labelH) <= g.heroBottom);
+    Test.assert(FitFixtures.bottom(g.duoPairTitleY, labelH) <= g.heroBottom);
+    return true;
+}
+
+(:test)
+function testFooterNeverOverlaps(logger as Test.Logger) as Boolean {
+    // Value, then its label, clear of the HEART zone strip above and the
+    // page dots below.
+    var g = new LayoutGeometry.Hero(240, 240);
+    var labelH = Graphics.getFontHeight(Fonts.LABEL);
+    var slot = Fonts.slotList();
+    for (var i = 0; i < slot.size(); i += 1) {
+        var h = Graphics.getFontHeight(slot[i]);
+        Test.assert(FitFixtures.top(g.footerValueY, h) >= g.heroBottom + LayoutGeometry.ZONE_STRIP_H);
+        Test.assert(FitFixtures.bottom(g.footerValueY, h) <= FitFixtures.top(g.footerLabelY, labelH));
+    }
+    Test.assert(FitFixtures.bottom(g.footerLabelY, labelH) <= g.dotsY - 3 - FitFixtures.PADDING);
     return true;
 }
 
 (:test)
 function testHeaderFitsTenHourTimerAndLongestTitle(logger as Test.Logger) as Boolean {
+    // Icon, title, GPS dot, time, left to right (restyle spec §3.1).
     var dc = FitFixtures.dc();
     var g = new LayoutGeometry.Hero(240, 240);
     var time = Format.duration(36000000 + 59 * 60000);   // "10:59:00"
-    var timeLeft = g.headerTimeX - FitFixtures.width(dc, time, Fonts.HEADER);
+    var timeW = FitFixtures.width(dc, time, Fonts.HEADER);
+    var dotLeft = g.headerDotX(timeW) - LayoutGeometry.GPS_DOT_R;
     Test.assert(Graphics.getFontHeight(Fonts.HEADER) <= LayoutGeometry.HEADER_H);
-    // Every possible left-side title must end before the timer starts.
+    Test.assert(LayoutGeometry.ICON_SIZE <= LayoutGeometry.HEADER_H);
+    Test.assert(g.insetX + LayoutGeometry.ICON_SIZE + 4 <= g.headerTitleX);
+    Test.assert(g.headerTimeX <= 240 - g.insetX);
+    // Every possible left-side title must end before the dot starts.
     var titles = [
         FitFixtures.label(Rez.Strings.PageSkate),
         FitFixtures.label(Rez.Strings.PageStats),
@@ -156,8 +205,59 @@ function testHeaderFitsTenHourTimerAndLongestTitle(logger as Test.Logger) as Boo
     ] as Array<String>;
     for (var i = 0; i < titles.size(); i += 1) {
         var right = g.headerTitleX + FitFixtures.width(dc, titles[i], Fonts.LABEL);
-        logger.debug("title '" + titles[i] + "' ends " + right + ", timer starts " + timeLeft);
-        Test.assert(right + FitFixtures.PADDING <= timeLeft);
+        logger.debug("title '" + titles[i] + "' ends " + right + ", dot starts " + dotLeft);
+        Test.assert(right + LayoutGeometry.DOT_GAP <= dotLeft);
+    }
+    return true;
+}
+
+(:test)
+function testSpeedLinesNeverTouchTheValue(logger as Test.Logger) as Boolean {
+    // The lines stop short of the value's ink, which leans past the measured
+    // width by Fonts.HERO_INK_* (restyle spec §2, §3.3).
+    var dc = FitFixtures.dc();
+    var g = new LayoutGeometry.Hero(240, 240);
+    var hero = Fonts.heroList();
+    var texts = ["199.8", "24.3", "10:00", "0.0", Format.PLACEHOLDER, "9:59:59"] as Array<String>;
+    for (var i = 0; i < texts.size(); i += 1) {
+        var font = Fonts.pick(dc, texts[i], hero, g.heroMaxWidth) as Graphics.FontType;
+        var w = FitFixtures.width(dc, texts[i], font);
+        var len = g.speedLineLength(w);
+        logger.debug("'" + texts[i] + "' " + w + " px: lines " + len);
+        if (len > 0) {
+            Test.assert(len >= LayoutGeometry.SPEED_MIN);
+            var inkLeft = g.centerX - w / 2 - Fonts.HERO_INK_LEFT;
+            var inkRight = g.centerX - w / 2 + w + Fonts.HERO_INK_RIGHT;
+            Test.assert(g.insetX + len + 2 <= inkLeft);
+            Test.assert(240 - g.insetX - len >= inkRight + 2);
+        }
+    }
+    Test.assert(g.speedLineLength(FitFixtures.width(dc, "199.8", hero[0])) == 0);   // no room
+    Test.assert(g.speedLineLength(FitFixtures.width(dc, "24.3", hero[0])) > 0);
+    // The rows stay inside the smallest hero font's box.
+    var smallest = Graphics.getFontHeight(hero[hero.size() - 1]);
+    var reach = LayoutGeometry.SPEED_ROW + LayoutGeometry.SPEED_THICK / 2 + 1;
+    Test.assert(g.heroNumY - reach >= FitFixtures.top(g.heroNumY, smallest));
+    Test.assert(g.heroNumY + reach <= FitFixtures.bottom(g.heroNumY, smallest));
+    return true;
+}
+
+(:test)
+function testZoneStripAndHeartFooterFit(logger as Test.Logger) as Boolean {
+    var dc = FitFixtures.dc();
+    var g = new LayoutGeometry.Hero(240, 240);
+    // Five segments, apart, inside the insets.
+    Test.assert(g.zoneSegLeft(0) >= g.insetX);
+    for (var i = 0; i < 4; i += 1) {
+        Test.assert(g.zoneSegLeft(i) + g.zoneSegWidth < g.zoneSegLeft(i + 1));
+    }
+    Test.assert(g.zoneSegLeft(4) + g.zoneSegWidth <= 240 - g.insetX);
+    // A heart icon and its label share a 112 px cell.
+    Test.assert(LayoutGeometry.FOOT_ICON <= Graphics.getFontHeight(Fonts.LABEL));
+    var ids = [Fields.AVG_HR, Fields.MAX_HR] as Array<Number>;
+    for (var i = 0; i < ids.size(); i += 1) {
+        var w = FitFixtures.width(dc, FitFixtures.label(Fields.slotLabelId(ids[i])), Fonts.LABEL);
+        Test.assert(LayoutGeometry.FOOT_ICON + LayoutGeometry.FOOT_ICON_GAP + w <= g.duoMaxWidth);
     }
     return true;
 }

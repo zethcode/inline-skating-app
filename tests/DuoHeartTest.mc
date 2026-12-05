@@ -13,7 +13,11 @@ function testDuoCellsOn240(logger as Test.Logger) as Boolean {
     TestSupport.assertEq(g.duoMaxWidth, 108);
     TestSupport.assertEq(g.duoCenterX(0), 64);
     TestSupport.assertEq(g.duoCenterX(1), 176);
-    TestSupport.assertEq(g.duoValueY, 108);
+    TestSupport.assertEq(g.duoValueY, 70);
+    TestSupport.assertEq(g.duoTitleY, 112);
+    TestSupport.assertEq(g.duoUnitY, 138);
+    TestSupport.assertEq(g.duoPairValueY, 83);
+    TestSupport.assertEq(g.duoPairTitleY, 125);
     Test.assert(g.duoCenterX(1) + g.duoCellWidth / 2 <= 240 - LayoutGeometry.CORNER_INSET);
     return true;
 }
@@ -33,16 +37,6 @@ function testEveryFieldFitsADuoCell(logger as Test.Logger) as Boolean {
             }
         }
     }
-    return true;
-}
-
-(:test)
-function testDuoValueSitsBetweenLabelAndRule(logger as Test.Logger) as Boolean {
-    var g = new LayoutGeometry.Hero(240, 240);
-    var labelH = Graphics.getFontHeight(Fonts.LABEL);
-    var valueH = Graphics.getFontHeight(Fonts.duoList()[0]);
-    Test.assert(g.duoValueY - valueH / 2 >= g.heroLabelY + labelH / 2);
-    Test.assert(g.duoValueY + valueH / 2 <= g.heroBottom);
     return true;
 }
 
