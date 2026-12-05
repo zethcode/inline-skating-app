@@ -151,13 +151,32 @@ settings, so set them after testing, not before.
 |---|---|---|---|
 | 1 | Swipe through the pages | SKATE → STATS → HEART → SKATE; three page dots | [ ] |
 | 2 | SKATE defaults | Speed big; Distance, HR, Time of day below | [ ] |
-| 3 | STATS defaults | Top: TOP (max speed), PACE /KM; bottom: AVG, LAP D, LAP | [ ] |
+| 3 | STATS defaults | Top: MAX SPEED KM/H, PACE MIN/KM; bottom: AVG, LAP D, LAP | [ ] |
 | 4 | HEART, scenario `normal`, recording | Band green or blue (zone 2–3), "ZONE n" over the HR; AVG HR, TOP HR below | [ ] |
 | 5 | HEART, before START | Resting HR ~96: dark band, "ZONE 0", white text | [ ] |
 | 6 | HEART, scenario `extremes` | Red band, "ZONE 5", 199 | [ ] |
 | 7 | HEART, scenario `nulls` | Darkest band, "ZONE --", "--" | [ ] |
 | 8 | ⚙ → Distance units | Row shows Kilometres; tap → Miles; tap → Kilometres | [ ] |
-| 9 | Set Miles, back to Start, START | Labels read MPH / MI, values convert | [ ] |
+| 9 | Set Miles, back to Start, START | Units read MPH / MI / MIN/MI, values convert | [ ] |
 | 10 | ⚙ → STATS page | Five rows: Top left, Top right, Left, Middle, Right | [ ] |
 | 11 | Reset to defaults → Yes | Fields return to the defaults; units stay as chosen | [ ] |
 | 12 | Phone app (or simulator settings editor) | One dropdown per slot (9) plus Distance units | [ ] |
+
+## 9. Restyle — restyle spec §3
+
+Prototype build, `venusq` then `venusqm`. Compare each page with the reference
+image. Nothing may overlap anything else; the LAP banner is the one overlay.
+
+| # | Action | Expected | ✓ |
+|---|---|---|---|
+| 1 | SKATE, recording | Cyan skate icon + SKATE; GPS dot just left of the time; cyan→green rule under the header | [ ] |
+| 2 | SKATE hero | Italic speed, "KM/H" under it; dark-teal speed lines either side, never touching the number | [ ] |
+| 3 | SKATE, scenario `extremes` | A wide value ("199.8"-wide) shows no speed lines; nothing clipped | [ ] |
+| 4 | SKATE footer | Values on top; labels under them in colour (DIST cyan, HR red, CLOCK yellow); yellow dividers; cyan→yellow rule above | [ ] |
+| 5 | STATS | Blue bars icon; multi-colour rules; orange top divider; `33.1` / MAX SPEED / KM/H style cells | [ ] |
+| 6 | STATS with a no-unit field on top (⚙ → STATS → Top left → Lap time) | Value and LAP TIME centred, no third line | [ ] |
+| 7 | HEART | Green heart icon; italic HR on the band; zone strip under the band, current zone outlined white | [ ] |
+| 8 | HEART, scenario `nulls` and before START (zone 0) | Zone strip shows, no outline | [ ] |
+| 9 | HEART footer | Red AVG HR / TOP HR, each after a small heart | [ ] |
+| 10 | PAUSE; scenario `low-battery` | PAUSED / BAT n% replace the title in their colours; the icon stays | [ ] |
+| 11 | Memory (File → View Memory), SKATE recording 1 min, release build if it can be sideloaded to the simulator | Peak noted here: ______ (spec: the italic font adds ~2.6 KB) | [ ] |

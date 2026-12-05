@@ -23,6 +23,8 @@ balance.
   discard — with live speed, distance, heart rate, HR zone, calories and time
   of day. Sessions are recorded with the Inline Skating sport type; that
   Garmin Connect files them that way is checked in walkthrough §7.
+- **Done:** the restyled pages: page icons, gradient rules, an italic hero
+  number with speed lines, colour-coded labels, and a zone strip on HEART.
 - **Not yet:** auto-lap and auto-pause; the technique metrics (push cadence,
   glide, push index, balance), which show `--` until the accelerometer
   pipeline exists.
@@ -103,14 +105,30 @@ Then connect the watch by USB, copy `bin/app.prg` to `GARMIN/APPS/`, and eject.
 The prototype records nothing, so don't use it for a real skate. To record
 for real, build `monkey.jungle` instead and copy that `.prg`.
 
+## The hero font
+
+The big italic numbers are a bitmap font generated from Roboto Condensed
+ExtraBold Italic (SIL Open Font License; `resources/fonts/OFL.txt`). Only the
+generated `heroItalic.fnt` and `heroItalic.png` are committed, not the TTF.
+To regenerate, download the TTF to a scratch folder outside the repo, then:
+
+```bash
+.venv/bin/python -I tools/make_bmfont.py /path/to/RobotoCondensed-Italic.ttf resources/fonts heroItalic 92 "ExtraBold Italic"
+```
+
+The source is
+`https://github.com/google/fonts/raw/main/ofl/robotocondensed/RobotoCondensed-Italic%5Bwght%5D.ttf`.
+The script needs Pillow (`python3 -m venv .venv && .venv/bin/pip install pillow`). It prints the ink overhang; if that changes, update
+`Fonts.HERO_INK_LEFT` and `HERO_INK_RIGHT` and rerun the tests.
+
 ## Project layout
 
 ```
 source/      app code: session state, views, delegates, fake data
 tests/       unit tests (run in the simulator)
-resources/   strings and the launcher icon
+resources/   strings, the launcher icon, and the hero font (fonts/)
 resources-prototype/   settings that only the prototype build includes
-tools/       icon generator, release isolation check
+tools/       icon and font generators, release isolation check
 docs/        design spec, setup guide, walkthrough, plans
 ```
 

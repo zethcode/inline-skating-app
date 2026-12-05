@@ -6,4 +6,5 @@ bin/
 *.iq
 .venv/
 .superpowers/
+*.ttf
 developer_key
