@@ -95,15 +95,21 @@ To confirm no fake-data code reaches a release build:
 
 ## Put it on the watch
 
-Build for the Music edition:
+Build the release version for the Music edition. It records for real:
 
 ```bash
-monkeyc -f prototype.jungle -o bin/app.prg -y developer_key.der -d venusqm -l 3
+monkeyc -f monkey.jungle -o bin/app.prg -y developer_key.der -d venusqm -l 3
 ```
 
 Then connect the watch by USB, copy `bin/app.prg` to `GARMIN/APPS/`, and eject.
-The prototype records nothing, so don't use it for a real skate. To record
-for real, build `monkey.jungle` instead and copy that `.prg`.
+Use `-d venusq` for the non-Music Venu Sq.
+
+To try the screens on the wrist with fake data instead, build
+`prototype.jungle` the same way. The prototype records nothing, so don't use
+it for a real skate.
+
+Full steps, including copying from WSL, updating, removing and crash logs:
+[docs/install-on-watch.md](docs/install-on-watch.md).
 
 ## The hero font
 
@@ -137,4 +143,5 @@ docs/        design spec, setup guide, walkthrough, plans
 - [Design spec](docs/2026-08-28-inline-skating-app-design.md) and the
   [views-first addendum](docs/superpowers/specs/2026-12-04-views-first-prototype-design.md)
 - [Development setup](docs/development-setup.md)
+- [Install on the watch](docs/install-on-watch.md)
 - [Prototype walkthrough checklist](docs/prototype-walkthrough.md)

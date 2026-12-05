@@ -196,7 +196,11 @@ Or use the VS Code build task, which wires all of this together.
 The Venu Sq Music is a System 5 device, so it is **not** subject to the System 8
 sideload signing requirement. Installing is a plain file copy.
 
-1. Connect the watch by USB; it mounts as mass storage.
+Step-by-step, including the WSL-to-Windows copy, updating and removing:
+[install-on-watch.md](install-on-watch.md).
+
+1. Connect the watch by USB; it appears in Explorer as a drive or as a
+   portable device.
 2. Copy `bin/app.prg` to `GARMIN/APPS/` on the device.
 3. Copy `bin/app.prg.debug.xml` to `GARMIN/APPS/LOGS/` so runtime errors can be
    resolved to source lines.
@@ -302,16 +306,18 @@ inline-skating-app/
 # Build for the simulator, strict type checking
 monkeyc -f monkey.jungle -o bin/app.prg -y developer_key.der -d venusqm -l 3
 
-# Build the debug-capture variant for data collection (note the jungle file)
+# Build the debug-capture variant for data collection. Planned for the
+# accelerometer sub-project; debug-capture.jungle does not exist yet.
 monkeyc -f debug-capture.jungle -o bin/app-capture.prg -y developer_key.der \
         -d venusqm -l 3
 
-# Build with unit tests compiled in
-monkeyc -f monkey.jungle -o bin/app-test.prg -y developer_key.der \
-        -d venusqm -l 3 --unit-test
+# Build with unit tests compiled in. Tests need the fake data, so they build
+# from prototype.jungle; monkey.jungle --unit-test does not compile.
+monkeyc -f prototype.jungle -o bin/test.prg -y developer_key.der \
+        -d venusq -l 3 --unit-test
 
-# Run unit tests in the simulator
-monkeydo bin/app-test.prg venusqm -t
+# Run unit tests in the simulator (exits 1 even on success; read PASSED)
+monkeydo bin/test.prg venusq -t
 
 # Build a store-ready package for all targeted devices
 monkeyc -f monkey.jungle -o bin/app.iq -y developer_key.der -e -r
