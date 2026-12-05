@@ -213,4 +213,11 @@
             <listEntry value="1">@Strings.UnitsMi</listEntry>
         </settingConfig>
     </setting>
+    <setting propertyKey="@Properties.Satellites" title="@Strings.SettingSatellites">
+        <settingConfig type="list">
+            <listEntry value="1">@Strings.SatellitesGlonass</listEntry>
+            <listEntry value="2">@Strings.SatellitesGalileo</listEntry>
+            <listEntry value="0">@Strings.SatellitesGps</listEntry>
+        </settingConfig>
+    </setting>
 </settings>

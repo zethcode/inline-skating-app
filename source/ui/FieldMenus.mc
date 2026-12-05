@@ -10,12 +10,14 @@ module FieldMenus {
     const ROOT_PAGE1 = 1;
     const ROOT_RESET = 2;
     const ROOT_UNITS = 3;
+    const ROOT_SATELLITES = 4;
 
     function root() as WatchUi.Menu2 {
         var menu = new WatchUi.Menu2({:title => Rez.Strings.MenuDataFields});
         menu.addItem(new WatchUi.MenuItem(Rez.Strings.PageSkate, null, ROOT_PAGE0, null));
         menu.addItem(new WatchUi.MenuItem(Rez.Strings.PageStats, null, ROOT_PAGE1, null));
         menu.addItem(new WatchUi.MenuItem(Rez.Strings.SettingDistanceUnits, unitsName(), ROOT_UNITS, null));
+        menu.addItem(new WatchUi.MenuItem(Rez.Strings.SettingSatellites, satellitesName(), ROOT_SATELLITES, null));
         menu.addItem(new WatchUi.MenuItem(Rez.Strings.MenuReset, null, ROOT_RESET, null));
         return menu;
     }
@@ -72,6 +74,20 @@ module FieldMenus {
         return WatchUi.loadResource(FieldSettings.statute() ? Rez.Strings.UnitsMi : Rez.Strings.UnitsKm) as String;
     }
 
+    // The next satellites choice (Satellites.next); the row's sublabel shows
+    // it. GPS restarts with it when the Start screen is shown again
+    // (satellites spec §2).
+    function cycleSatellites(row as WatchUi.MenuItem?) as Void {
+        Satellites.write(Satellites.next(Satellites.read()));
+        if (row != null) {
+            row.setSubLabel(satellitesName());
+        }
+    }
+
+    function satellitesName() as String {
+        return WatchUi.loadResource(Satellites.nameId(Satellites.read())) as String;
+    }
+
     function name(fieldId as Number) as String {
         return WatchUi.loadResource(Fields.nameId(fieldId)) as String;
     }
@@ -87,6 +103,11 @@ class FieldRootDelegate extends WatchUi.Menu2InputDelegate {
         var id = item.getId() as Number;
         if (id == FieldMenus.ROOT_UNITS) {
             FieldMenus.toggleUnits(item);
+            WatchUi.requestUpdate();
+            return;
+        }
+        if (id == FieldMenus.ROOT_SATELLITES) {
+            FieldMenus.cycleSatellites(item);
             WatchUi.requestUpdate();
             return;
         }

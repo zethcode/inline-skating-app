@@ -22,8 +22,9 @@ function testRootMenuHasBothPagesAndReset(logger as Test.Logger) as Boolean {
     TestSupport.assertEq(MenuFixtures.item(menu, 0).getId(), FieldMenus.ROOT_PAGE0);
     TestSupport.assertEq(MenuFixtures.item(menu, 1).getId(), FieldMenus.ROOT_PAGE1);
     TestSupport.assertEq(MenuFixtures.item(menu, 2).getId(), FieldMenus.ROOT_UNITS);
-    TestSupport.assertEq(MenuFixtures.item(menu, 3).getId(), FieldMenus.ROOT_RESET);
-    TestSupport.assertEq(menu.getItem(4), null);
+    TestSupport.assertEq(MenuFixtures.item(menu, 3).getId(), FieldMenus.ROOT_SATELLITES);
+    TestSupport.assertEq(MenuFixtures.item(menu, 4).getId(), FieldMenus.ROOT_RESET);
+    TestSupport.assertEq(menu.getItem(5), null);
     return true;
 }
 
@@ -117,5 +118,23 @@ function testUnitsRowShowsAndTogglesTheChoice(logger as Test.Logger) as Boolean 
     FieldMenus.toggleUnits(row);
     Test.assert(!FieldSettings.statute());
     TestSupport.assertEq(row.getSubLabel(), "Kilometres");
+    return true;
+}
+
+(:test)
+function testSatellitesRowShowsAndCyclesTheChoice(logger as Test.Logger) as Boolean {
+    // Satellites spec §2: a tap cycles GLONASS -> Galileo -> GPS only -> GLONASS.
+    Satellites.write(Satellites.DEFAULT);
+    var row = MenuFixtures.item(FieldMenus.root(), 3);
+    TestSupport.assertEq(row.getSubLabel(), "GPS + GLONASS");
+    FieldMenus.cycleSatellites(row);
+    TestSupport.assertEq(Satellites.read(), Satellites.GPS_GALILEO);
+    TestSupport.assertEq(row.getSubLabel(), "GPS + Galileo");
+    FieldMenus.cycleSatellites(row);
+    TestSupport.assertEq(Satellites.read(), Satellites.GPS);
+    TestSupport.assertEq(row.getSubLabel(), "GPS only");
+    FieldMenus.cycleSatellites(row);
+    TestSupport.assertEq(Satellites.read(), Satellites.GPS_GLONASS);
+    TestSupport.assertEq(row.getSubLabel(), "GPS + GLONASS");
     return true;
 }
