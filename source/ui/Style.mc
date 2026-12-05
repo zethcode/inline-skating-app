@@ -18,6 +18,13 @@ module Fonts {
         ] as Array<Graphics.FontType>;
     }
 
+    // STATS' two top cells (108 px each on a 240 px screen).
+    function duoList() as Array<Graphics.FontType> {
+        return [
+            Graphics.FONT_NUMBER_HOT, Graphics.FONT_NUMBER_MEDIUM, Graphics.FONT_NUMBER_MILD
+        ] as Array<Graphics.FontType>;
+    }
+
     function slotList() as Array<Graphics.FontType> {
         return [Graphics.FONT_NUMBER_MILD, Graphics.FONT_MEDIUM] as Array<Graphics.FontType>;
     }
@@ -45,4 +52,13 @@ module Theme {
     const WARN      = 0xFFAA00;
     const BAD       = 0xFF3B30;
     const PAUSED_BG = 0x3A2A00;
+
+    // HEART band, Garmin's zone colours (pages-v2 spec §2).
+    const ZONE_NONE = 0x222222;   // no HR reading
+    const ZONE_0    = 0x3A3A3A;   // below zone 1
+    const ZONE_1    = 0x8E8E8E;
+    const ZONE_2    = 0x1E88E5;
+    const ZONE_3    = 0x43A047;
+    const ZONE_4    = 0xFB8C00;
+    const ZONE_5    = 0xE53935;
 }

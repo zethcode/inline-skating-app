@@ -31,6 +31,9 @@ module LayoutGeometry {
         var dotsY         as Number;
         var heroMaxWidth  as Number;   // widest a big-slot value may draw
         var slotMaxWidth  as Number;   // widest a small-slot value may draw
+        var duoCellWidth  as Number;   // STATS: each of the two top cells
+        var duoMaxWidth   as Number;
+        var duoValueY     as Number;
 
         function initialize(w as Number, h as Number) {
             width  = w;
@@ -56,6 +59,9 @@ module LayoutGeometry {
             dotsY        = h - 7;
             heroMaxWidth = w - 2 * insetX - TEXT_PAD;
             slotMaxWidth = cellWidth - TEXT_PAD;
+            duoCellWidth = (w - 2 * insetX) / 2;
+            duoMaxWidth  = duoCellWidth - TEXT_PAD;
+            duoValueY    = heroTop + heroH * 3 / 5;
         }
 
         // Left edge of footer cell `i` (0..2); cells 1 and 2 have a divider here.
@@ -65,6 +71,11 @@ module LayoutGeometry {
 
         function cellCenterX(i as Number) as Number {
             return cellLeft(i) + cellWidth / 2;
+        }
+
+        // STATS top cells and the HEART footer: two halves (i = 0, 1).
+        function duoCenterX(i as Number) as Number {
+            return insetX + duoCellWidth * i + duoCellWidth / 2;
         }
     }
 

@@ -83,6 +83,7 @@
     <string id="HeaderAutoPaused">AUTOPAUSE</string>
     <string id="HeaderBattery">BAT</string>
     <string id="LapBanner">LAP</string>
+    <string id="HeartZone">ZONE</string>
 
     <!-- Start screen -->
     <string id="StartTitle">INLINE SKATE</string>
