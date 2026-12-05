@@ -69,7 +69,8 @@ Auto-lap has three states, kept per session.
 - **Catching up:** at most one auto lap fires per tick. If the distance jumps
   past two boundaries at once (GPS catching up), the next tick fires the next
   one.
-- **Session reset:** a new session (Start) begins in Off.
+- **Session reset:** a new session begins in Off. Each session is a new app
+  launch (Save and Discard exit the app), so a new model, so a new `AutoLap`.
 
 ### Feedback
 
@@ -107,7 +108,8 @@ would replace `due` and leave the rest alone.
 
 ### 3.2 `AppModel`
 
-- Owns an `AutoLap`, replaced with a fresh one when `EV_START` succeeds.
+- Owns an `AutoLap`, created with the model. No reset on `EV_START` is
+  needed: Save and Discard exit the app, so every session has a new model.
 - Manual and auto laps share one private lap routine (today's `EV_LAP`
   branch). It reads the boundary distance, resets the lap fields, and counts
   the lap.

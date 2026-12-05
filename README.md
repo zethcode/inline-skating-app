@@ -25,7 +25,10 @@ balance.
   Garmin Connect files them that way is checked in walkthrough §7.
 - **Done:** the restyled pages: page icons, gradient rules, an italic hero
   number with speed lines, colour-coded labels, and a zone strip on HEART.
-- **Not yet:** auto-lap and auto-pause; the technique metrics (push cadence,
+- **Done:** auto-lap by a learned loop: press the bottom button at the start
+  line, skate one loop, press again, and a lap is recorded every loop from
+  then on. A press re-syncs it to the line.
+- **Not yet:** auto-pause; the technique metrics (push cadence,
   glide, push index, balance), which show `--` until the accelerometer
   pipeline exists.
 
@@ -69,7 +72,7 @@ use the simulator's settings editor. Details are in
 | Control | Action |
 |---|---|
 | Top button | Start, pause, resume |
-| Bottom button | Lap |
+| Bottom button | Lap. Two presses one loop apart (100 m or more) turn on auto-lap for that loop |
 | Swipe | Change data page |
 | Tap (on the Paused screen) | Resume, Save, Discard |
 | Tap ⚙ (on the Start screen) | Choose data fields |

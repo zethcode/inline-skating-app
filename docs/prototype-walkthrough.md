@@ -180,3 +180,28 @@ image. Nothing may overlap anything else; the LAP banner is the one overlay.
 | 9 | HEART footer | Red AVG HR / TOP HR, each after a small heart | [ ] |
 | 10 | PAUSE; scenario `low-battery` | PAUSED / BAT n% replace the title in their colours; the icon stays | [ ] |
 | 11 | Memory on `venusq` (File → View Memory), prototype build, SKATE recording 1 min | Peak noted here: ______ . An upper bound for the release build, as in §3; the italic font itself measures 2,664 bytes (`testHeroFontMemory`) | [ ] |
+
+## 10. Auto-lap — auto-lap spec
+
+**Simulator** (prototype build, scenario `normal`). The fake distance grows
+by itself; watch LAP D on STATS.
+
+| # | Action | Expected | ✓ |
+|---|---|---|---|
+| 1 | START; wait ~30 s without pressing | No laps | [ ] |
+| 2 | Bottom button | LAP 1 banner and buzz; auto-lap is learning | [ ] |
+| 3 | Bottom button again within a few metres | LAP 2; still no auto-lap (under 100 m) | [ ] |
+| 4 | Wait until LAP D passes ~0.2 km, then bottom button | Banner reads AUTO 0.2x km (the learned loop) | [ ] |
+| 5 | Wait one loop's distance | A LAP n banner and buzz with no press; LAP D restarts at 0 | [ ] |
+| 6 | Press mid-loop | LAP n; the next auto lap comes one full loop after this press | [ ] |
+| 7 | PAUSE for a while, then RESUME | No laps while paused; counting carries on after resume | [ ] |
+| 8 | Miles (⚙ → Distance units), new session, repeat 2–4 | Banner reads AUTO … mi | [ ] |
+
+**Outdoors** (release build, a known loop, e.g. a track):
+
+| # | Action | Expected | ✓ |
+|---|---|---|---|
+| 9 | START; press at the start line; skate one loop; press at the line | AUTO <loop> banner; the loop roughly matches the track | [ ] |
+| 10 | Skate 5 loops without pressing | 5 auto laps, each near the line; note how far off the 5th is: ______ m | [ ] |
+| 11 | Press at the line | The next auto laps land near the line again | [ ] |
+| 12 | Save; open Garmin Connect | Every lap (manual and auto) is listed with its distance | [ ] |
