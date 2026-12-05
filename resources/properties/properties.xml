@@ -3,11 +3,12 @@
     <property id="Page0Hero" type="number">0</property>
     <property id="Page0Slot0" type="number">1</property>
     <property id="Page0Slot1" type="number">2</property>
-    <property id="Page0Slot2" type="number">3</property>
-    <property id="Page1Hero" type="number">4</property>
-    <property id="Page1Slot0" type="number">5</property>
-    <property id="Page1Slot1" type="number">6</property>
-    <property id="Page1Slot2" type="number">7</property>
+    <property id="Page0Slot2" type="number">17</property>
+    <property id="Page1Hero" type="number">8</property>
+    <property id="Page1Hero2" type="number">9</property>
+    <property id="Page1Slot0" type="number">3</property>
+    <property id="Page1Slot1" type="number">14</property>
+    <property id="Page1Slot2" type="number">13</property>
     <!-- 0 = km (default), 1 = miles; FieldSettings.UNITS_* -->
     <property id="DistanceUnits" type="number">0</property>
 </properties>

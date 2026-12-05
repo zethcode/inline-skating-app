@@ -13,23 +13,24 @@ module FieldMenus {
     function root() as WatchUi.Menu2 {
         var menu = new WatchUi.Menu2({:title => Rez.Strings.MenuDataFields});
         menu.addItem(new WatchUi.MenuItem(Rez.Strings.PageSkate, null, ROOT_PAGE0, null));
-        menu.addItem(new WatchUi.MenuItem(Rez.Strings.PageTechnique, null, ROOT_PAGE1, null));
+        menu.addItem(new WatchUi.MenuItem(Rez.Strings.PageStats, null, ROOT_PAGE1, null));
         menu.addItem(new WatchUi.MenuItem(Rez.Strings.MenuReset, null, ROOT_RESET, null));
         return menu;
     }
 
-    // Page `p` owns slots p*4 .. p*4+3 (FieldSettings order). Each row's
-    // id is its slot; its sublabel names the field in it now.
+    // Page `p`'s rows, one per slot (FieldSettings.pageSlots). Each row's id
+    // is its slot; its sublabel names the field in it now.
     function page(p as Number) as WatchUi.Menu2 {
         var ids = FieldSettings.read();
-        var menu = new WatchUi.Menu2({:title => p == 0 ? Rez.Strings.PageSkate : Rez.Strings.PageTechnique});
-        var slotNames = [
-            Rez.Strings.MenuSlotBig, Rez.Strings.MenuSlotLeft,
-            Rez.Strings.MenuSlotMiddle, Rez.Strings.MenuSlotRight
-        ] as Array<ResourceId>;
-        for (var i = 0; i < 4; i += 1) {
-            var slot = p * 4 + i;
-            menu.addItem(new WatchUi.MenuItem(slotNames[i], name(ids[slot]), slot, null));
+        var menu = new WatchUi.Menu2({:title => p == 0 ? Rez.Strings.PageSkate : Rez.Strings.PageStats});
+        var slots = FieldSettings.pageSlots(p);
+        var rowNames = p == 0
+            ? [Rez.Strings.MenuSlotBig, Rez.Strings.MenuSlotLeft,
+               Rez.Strings.MenuSlotMiddle, Rez.Strings.MenuSlotRight] as Array<ResourceId>
+            : [Rez.Strings.MenuSlotTopLeft, Rez.Strings.MenuSlotTopRight, Rez.Strings.MenuSlotLeft,
+               Rez.Strings.MenuSlotMiddle, Rez.Strings.MenuSlotRight] as Array<ResourceId>;
+        for (var i = 0; i < slots.size(); i += 1) {
+            menu.addItem(new WatchUi.MenuItem(rowNames[i], name(ids[slots[i]]), slots[i], null));
         }
         return menu;
     }

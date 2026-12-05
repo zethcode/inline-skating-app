@@ -126,7 +126,7 @@ function testEveryFieldInEverySlotRenders(logger as Test.Logger) as Boolean {
     for (var i = 0; i < all.size(); i += 1) {
         var m = RenderFixtures.model(all[i], [SessionState.EV_START] as Array<Number>);
         for (var id = 0; id < Fields.COUNT; id += 1) {
-            m.pages = Pages.fromSettings([id, id, id, id, id, id, id, id] as Array<Number>);
+            m.pages = Pages.fromSettings([id, id, id, id, id, id, id, id, id] as Array<Number>);
             for (var p = 0; p < m.pages.size(); p += 1) {
                 m.pageIndex = p;
                 var view = new DataPageView(m);
@@ -150,5 +150,21 @@ function testPausedScreenShowsASaveFailure(logger as Test.Logger) as Boolean {
     TestSupport.assertEq(m.state(), SessionState.STATE_PAUSED);
     Test.assert(m.lastError() != null);
     RenderFixtures.draw(new PausedView(m), 240, 240);
+    return true;
+}
+
+(:test)
+function testHeartPageRendersEveryZone(logger as Test.Logger) as Boolean {
+    var dc = new Graphics.BufferedBitmap({:width => 240, :height => 240}).getDc();
+    var m = RenderFixtures.model(Scenario.NORMAL, [SessionState.EV_START] as Array<Number>);
+    m.pageIndex = 2;
+    var zones = [null, 0, 1, 2, 3, 4, 5] as Array<Number?>;
+    for (var i = 0; i < zones.size(); i += 1) {
+        m.snapshot.hrZone = zones[i];
+        m.snapshot.heartRate = zones[i] == null ? null : 150;
+        var view = new DataPageView(m);
+        view.onLayout(dc);
+        view.onUpdate(dc);
+    }
     return true;
 }

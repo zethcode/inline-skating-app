@@ -78,7 +78,8 @@
 
     <!-- Page titles and header states -->
     <string id="PageSkate">SKATE</string>
-    <string id="PageTechnique">TECH</string>
+    <string id="PageStats">STATS</string>
+    <string id="PageHeart">HEART</string>
     <string id="HeaderPaused">PAUSED</string>
     <string id="HeaderAutoPaused">AUTOPAUSE</string>
     <string id="HeaderBattery">BAT</string>
@@ -113,6 +114,8 @@
     <string id="MenuSlotLeft">Left</string>
     <string id="MenuSlotMiddle">Middle</string>
     <string id="MenuSlotRight">Right</string>
+    <string id="MenuSlotTopLeft">Top left</string>
+    <string id="MenuSlotTopRight">Top right</string>
     <string id="ConfirmReset">Reset data fields?</string>
 
     <!-- Phone settings titles -->
@@ -120,10 +123,11 @@
     <string id="SettingPage0Slot0">SKATE page - left</string>
     <string id="SettingPage0Slot1">SKATE page - middle</string>
     <string id="SettingPage0Slot2">SKATE page - right</string>
-    <string id="SettingPage1Hero">TECH page - big</string>
-    <string id="SettingPage1Slot0">TECH page - left</string>
-    <string id="SettingPage1Slot1">TECH page - middle</string>
-    <string id="SettingPage1Slot2">TECH page - right</string>
+    <string id="SettingPage1Hero">STATS page - top left</string>
+    <string id="SettingPage1Hero2">STATS page - top right</string>
+    <string id="SettingPage1Slot0">STATS page - left</string>
+    <string id="SettingPage1Slot1">STATS page - middle</string>
+    <string id="SettingPage1Slot2">STATS page - right</string>
 
     <string id="SettingDistanceUnits">Distance units</string>
     <string id="UnitsKm">Kilometres</string>

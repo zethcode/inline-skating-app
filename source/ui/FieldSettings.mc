@@ -1,26 +1,33 @@
 import Toybox.Application;
 import Toybox.Lang;
 
-// The 8 slot choices, stored as app properties so the watch menu and the
-// Garmin Connect phone settings edit the same values (spec §5.1).
-// Slot order: page 0 big, left, middle, right; then page 1 the same.
+// The 9 slot choices, stored as app properties so the watch menu and the
+// Garmin Connect phone settings edit the same values. Slot order (pages-v2
+// spec §2): SKATE big, left, middle, right; STATS top left, top right, left,
+// middle, right. The HEART page is fixed and has no slots.
 module FieldSettings {
 
-    const SLOT_COUNT = 8;
+    const SLOT_COUNT = 9;
 
     function keys() as Array<String> {
         return [
             "Page0Hero", "Page0Slot0", "Page0Slot1", "Page0Slot2",
-            "Page1Hero", "Page1Slot0", "Page1Slot1", "Page1Slot2"
+            "Page1Hero", "Page1Hero2", "Page1Slot0", "Page1Slot1", "Page1Slot2"
         ] as Array<String>;
     }
 
-    // Today's layout. Must match resources/properties/properties.xml.
+    // The owner's layout (pages-v2 spec §2). Must match
+    // resources/properties/properties.xml.
     function defaults() as Array<Number> {
         return [
-            Fields.SPEED, Fields.DISTANCE, Fields.HEART_RATE, Fields.AVG_SPEED,
-            Fields.PUSH_CADENCE, Fields.GLIDE, Fields.PUSH_INDEX, Fields.BALANCE
+            Fields.SPEED, Fields.DISTANCE, Fields.HEART_RATE, Fields.TIME_OF_DAY,
+            Fields.MAX_SPEED, Fields.PACE, Fields.AVG_SPEED, Fields.LAP_DISTANCE, Fields.LAP_TIME
         ] as Array<Number>;
+    }
+
+    // The slots shown in page `p`'s menu, in row order.
+    function pageSlots(p as Number) as Array<Number> {
+        return p == 0 ? [0, 1, 2, 3] as Array<Number> : [4, 5, 6, 7, 8] as Array<Number>;
     }
 
     // Anything that is not a valid field id falls back to that slot's

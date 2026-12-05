@@ -91,10 +91,14 @@ function testPagesWrapBothWays(logger as Test.Logger) as Boolean {
     m.nextPage();
     TestSupport.assertEq(m.pageIndex, 1);
     m.nextPage();
+    TestSupport.assertEq(m.pageIndex, 2);
+    m.nextPage();
     TestSupport.assertEq(m.pageIndex, 0);
     m.previousPage();
-    TestSupport.assertEq(m.pageIndex, 1);
-    TestSupport.assertEq(m.currentPage().hero, Fields.PUSH_CADENCE);
+    TestSupport.assertEq(m.pageIndex, 2);
+    TestSupport.assertEq(m.currentPage().kind, Pages.HEART);
+    m.previousPage();
+    TestSupport.assertEq(m.currentPage().top[0], Fields.MAX_SPEED);
     return true;
 }
 

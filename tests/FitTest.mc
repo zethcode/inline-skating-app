@@ -134,7 +134,8 @@ function testHeaderFitsTenHourTimerAndLongestTitle(logger as Test.Logger) as Boo
     // Every possible left-side title must end before the timer starts.
     var titles = [
         FitFixtures.label(Rez.Strings.PageSkate),
-        FitFixtures.label(Rez.Strings.PageTechnique),
+        FitFixtures.label(Rez.Strings.PageStats),
+        FitFixtures.label(Rez.Strings.PageHeart),
         FitFixtures.label(Rez.Strings.HeaderPaused),
         FitFixtures.label(Rez.Strings.HeaderAutoPaused),
         FitFixtures.label(Rez.Strings.HeaderBattery) + " 14%"

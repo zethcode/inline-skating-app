@@ -32,11 +32,11 @@ function testPageMenuShowsEachSlotsCurrentField(logger as Test.Logger) as Boolea
     var skate = FieldMenus.page(0);
     TestSupport.assertEq(MenuFixtures.item(skate, 0).getId(), 0);
     TestSupport.assertEq(MenuFixtures.item(skate, 0).getSubLabel(), "Speed");
-    TestSupport.assertEq(MenuFixtures.item(skate, 3).getSubLabel(), "Average speed");
+    TestSupport.assertEq(MenuFixtures.item(skate, 3).getSubLabel(), "Time of day");
     var tech = FieldMenus.page(1);
     TestSupport.assertEq(MenuFixtures.item(tech, 0).getId(), 4);
-    TestSupport.assertEq(MenuFixtures.item(tech, 0).getSubLabel(), "Push cadence");
-    TestSupport.assertEq(tech.getItem(4), null);
+    TestSupport.assertEq(MenuFixtures.item(tech, 0).getSubLabel(), "Max speed");
+    TestSupport.assertEq(tech.getItem(5), null);
     return true;
 }
 

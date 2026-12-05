@@ -47,11 +47,13 @@ function testFieldValuesUseFormat(logger as Test.Logger) as Boolean {
 (:test)
 function testPagesReferToValidFields(logger as Test.Logger) as Boolean {
     var pages = Pages.fromSettings(FieldSettings.defaults());
-    TestSupport.assertEq(pages.size(), 2);
+    TestSupport.assertEq(pages.size(), 3);
     for (var p = 0; p < pages.size(); p += 1) {
-        Test.assert(pages[p].hero >= 0 && pages[p].hero < Fields.COUNT);
-        TestSupport.assertEq(pages[p].footer.size(), 3);
-        for (var f = 0; f < 3; f += 1) {
+        for (var t = 0; t < pages[p].top.size(); t += 1) {
+            Test.assert(pages[p].top[t] >= 0 && pages[p].top[t] < Fields.COUNT);
+        }
+        Test.assert(pages[p].footer.size() >= 2);
+        for (var f = 0; f < pages[p].footer.size(); f += 1) {
             Test.assert(pages[p].footer[f] >= 0 && pages[p].footer[f] < Fields.COUNT);
         }
     }

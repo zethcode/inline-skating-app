@@ -115,6 +115,29 @@
             <listEntry value="17">@Strings.NameTimeOfDay</listEntry>
         </settingConfig>
     </setting>
+    <setting propertyKey="@Properties.Page1Hero2" title="@Strings.SettingPage1Hero2">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.NameSpeed</listEntry>
+            <listEntry value="8">@Strings.NameMaxSpeed</listEntry>
+            <listEntry value="3">@Strings.NameAvgSpeed</listEntry>
+            <listEntry value="9">@Strings.NamePace</listEntry>
+            <listEntry value="1">@Strings.NameDistance</listEntry>
+            <listEntry value="2">@Strings.NameHeartRate</listEntry>
+            <listEntry value="10">@Strings.NameMaxHr</listEntry>
+            <listEntry value="11">@Strings.NameAvgHr</listEntry>
+            <listEntry value="12">@Strings.NameHrZone</listEntry>
+            <listEntry value="13">@Strings.NameLapTime</listEntry>
+            <listEntry value="14">@Strings.NameLapDistance</listEntry>
+            <listEntry value="15">@Strings.NameLapAvgSpeed</listEntry>
+            <listEntry value="4">@Strings.NamePushCadence</listEntry>
+            <listEntry value="18">@Strings.NameMaxPushCadence</listEntry>
+            <listEntry value="5">@Strings.NameGlide</listEntry>
+            <listEntry value="6">@Strings.NamePushIndex</listEntry>
+            <listEntry value="7">@Strings.NameBalance</listEntry>
+            <listEntry value="16">@Strings.NameCalories</listEntry>
+            <listEntry value="17">@Strings.NameTimeOfDay</listEntry>
+        </settingConfig>
+    </setting>
     <setting propertyKey="@Properties.Page1Slot0" title="@Strings.SettingPage1Slot0">
         <settingConfig type="list">
             <listEntry value="0">@Strings.NameSpeed</listEntry>
