@@ -86,3 +86,13 @@ function testZeroIsNotPlaceholder(logger as Test.Logger) as Boolean {
     Test.assertEqual(Format.integer(0), "0");
     return true;
 }
+
+(:test)
+function testLapBannerText(logger as Test.Logger) as Boolean {
+    // Auto-lap spec §2: "LAP n" normally; "AUTO" and the loop after the
+    // press that turned auto-lap on, in the distance fields' format.
+    TestSupport.assertEq(Format.lapBanner("LAP", "AUTO", "km", 3, null, false), "LAP 3");
+    TestSupport.assertEq(Format.lapBanner("LAP", "AUTO", "km", 2, 412.0, false), "AUTO 0.41 km");
+    TestSupport.assertEq(Format.lapBanner("LAP", "AUTO", "mi", 2, 1609.344, true), "AUTO 1.00 mi");
+    return true;
+}

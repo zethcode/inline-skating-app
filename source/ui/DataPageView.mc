@@ -33,6 +33,8 @@ class DataPageView extends WatchUi.View {
     private var _autoPaused as String = "";
     private var _battery    as String = "";
     private var _lap        as String = "";
+    private var _auto       as String = "";
+    private var _unit       as String = "";   // km or mi, for the AUTO banner
     private var _zone       as String = "";
 
     function initialize(model as AppModel) {
@@ -80,6 +82,8 @@ class DataPageView extends WatchUi.View {
         _autoPaused = WatchUi.loadResource(Rez.Strings.HeaderAutoPaused) as String;
         _battery    = WatchUi.loadResource(Rez.Strings.HeaderBattery) as String;
         _lap        = WatchUi.loadResource(Rez.Strings.LapBanner) as String;
+        _auto       = WatchUi.loadResource(Rez.Strings.AutoLapBanner) as String;
+        _unit       = WatchUi.loadResource(_statute ? Rez.Strings.UnitMi : Rez.Strings.UnitKm) as String;
         _zone       = WatchUi.loadResource(Rez.Strings.HeartZone) as String;
     }
 
@@ -121,10 +125,10 @@ class DataPageView extends WatchUi.View {
 
         if (_model.lapBannerVisible(System.getTimer())) {
             dc.setColor(Theme.GOOD, Graphics.COLOR_TRANSPARENT);
-            dc.fillRectangle(0, g.heroTop, g.width, 32);
+            dc.fillRectangle(0, g.heroTop, g.width, LayoutGeometry.BANNER_H);
             dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(g.centerX, g.heroTop + 16, Fonts.MENU,
-                _lap + " " + s.lapNumber.format("%d"), CENTER);
+            dc.drawText(g.centerX, g.heroTop + LayoutGeometry.BANNER_H / 2, Fonts.MENU,
+                Format.lapBanner(_lap, _auto, _unit, s.lapNumber, _model.armedLoopM(), _statute), CENTER);
         }
     }
 

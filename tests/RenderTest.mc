@@ -195,3 +195,23 @@ function testSkateHeroRendersEveryWidth(logger as Test.Logger) as Boolean {
     }
     return true;
 }
+
+(:test)
+function testAutoLapBannerRenders(logger as Test.Logger) as Boolean {
+    // The banner after the press that turned auto-lap on, every page, km
+    // and miles.
+    var dc = new Graphics.BufferedBitmap({:width => 240, :height => 240}).getDc();
+    var m = AutoLapFixtures.armed(new AutoLapFixtures.DistanceSource());
+    m.markLap(System.getTimer());
+    for (var u = 0; u < 2; u += 1) {
+        FieldSettings.setStatute(u == 1);
+        for (var p = 0; p < m.pages.size(); p += 1) {
+            m.pageIndex = p;
+            var view = new DataPageView(m);
+            view.onLayout(dc);
+            view.onUpdate(dc);
+        }
+    }
+    FieldSettings.setStatute(false);
+    return true;
+}

@@ -322,3 +322,27 @@ function testHeroFontMemory(logger as Test.Logger) as Boolean {
     return true;
 }
 
+(:test)
+function testLapBannerFits(logger as Test.Logger) as Boolean {
+    // The widest banners, in both unit systems, fit the hero width and the
+    // banner's height (auto-lap spec §4).
+    var dc = FitFixtures.dc();
+    var g = new LayoutGeometry.Hero(240, 240);
+    var lap = FitFixtures.label(Rez.Strings.LapBanner);
+    var auto = FitFixtures.label(Rez.Strings.AutoLapBanner);
+    Test.assert(Graphics.getFontHeight(Fonts.MENU) <= LayoutGeometry.BANNER_H);
+    var texts = [Format.lapBanner(lap, auto, "", 999, null, false)] as Array<String>;
+    var loops = [100.0, 99990.0, 160934.0, 999000.0] as Array<Float>;
+    for (var u = 0; u < 2; u += 1) {
+        var unit = FitFixtures.label(u == 1 ? Rez.Strings.UnitMi : Rez.Strings.UnitKm);
+        for (var i = 0; i < loops.size(); i += 1) {
+            texts.add(Format.lapBanner(lap, auto, unit, 2, loops[i], u == 1));
+        }
+    }
+    for (var i = 0; i < texts.size(); i += 1) {
+        var w = FitFixtures.width(dc, texts[i], Fonts.MENU);
+        logger.debug("banner '" + texts[i] + "' = " + w);
+        Test.assert(w <= g.heroMaxWidth);
+    }
+    return true;
+}

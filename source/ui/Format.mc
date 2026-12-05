@@ -97,4 +97,15 @@ module Format {
         var minutes = ms / 60000;
         return (minutes / 60).format("%d") + ":" + (minutes % 60).format("%02d");
     }
+
+    // The lap banner (auto-lap spec §2): "LAP n", or after the press that
+    // turned auto-lap on, `auto` with the learned loop. Labels and unit are
+    // loaded by the caller, so drawing loads no resources.
+    function lapBanner(lap as String, auto as String, unit as String, lapNumber as Number,
+            loopM as Float?, statute as Boolean) as String {
+        if (loopM == null) {
+            return lap + " " + lapNumber.format("%d");
+        }
+        return auto + " " + distance(loopM, statute) + " " + unit;
+    }
 }

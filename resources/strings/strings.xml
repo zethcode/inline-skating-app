@@ -91,6 +91,7 @@
     <string id="HeaderAutoPaused">AUTOPAUSE</string>
     <string id="HeaderBattery">BAT</string>
     <string id="LapBanner">LAP</string>
+    <string id="AutoLapBanner">AUTO</string>
     <string id="HeartZone">ZONE</string>
 
     <!-- Start screen -->

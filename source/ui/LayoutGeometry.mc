@@ -9,6 +9,7 @@ module LayoutGeometry {
     const CORNER_INSET   = 8;    // clears the Venu Sq's rounded corners
     const HERO_SHARE_PCT = 57;   // hero's share of the space below the header
     const TEXT_PAD       = 4;    // breathing room inside a value's region
+    const BANNER_H       = 32;   // the LAP banner across the top region
 
     // Restyle (restyle spec §3). Sizes in px.
     const ICON_SIZE    = 14;   // header page icon, a square at the left inset
