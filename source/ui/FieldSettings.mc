@@ -83,6 +83,24 @@ module FieldSettings {
         Application.Properties.setValue(UNITS_KEY, statute ? UNITS_MI : UNITS_KM);
     }
 
+    // Stored layout version. Pages v2 changed what the STATS slots mean, and
+    // an app update keeps stored values, so an older install would show the
+    // old TECH fields in the new cells. Defaults to 0 in properties.xml so an
+    // upgraded install reads 0 until migrate() has run.
+    const LAYOUT_KEY     = "LayoutVersion";
+    const LAYOUT_VERSION = 1;
+
+    // Called once per app start: resets the data fields to the defaults the
+    // first time this layout version runs, then never again. Units are kept.
+    function migrate() as Void {
+        var stored = readRaw(LAYOUT_KEY);
+        if (stored instanceof Number && stored >= LAYOUT_VERSION) {
+            return;
+        }
+        resetDefaults();
+        Application.Properties.setValue(LAYOUT_KEY, LAYOUT_VERSION);
+    }
+
     // Data fields only; units are left as they are.
     function resetDefaults() as Void {
         var names = keys();

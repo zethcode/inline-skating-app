@@ -1,3 +1,4 @@
+import Toybox.Application;
 import Toybox.Lang;
 import Toybox.Test;
 import Toybox.WatchUi;
@@ -84,5 +85,26 @@ function testStatsMenuHasFiveRows(logger as Test.Logger) as Boolean {
     TestSupport.assertEq(stats.getItem(5), null);
     TestSupport.assertEq((FieldMenus.page(0).getItem(0) as WatchUi.MenuItem).getLabel(), "Big");
     TestSupport.assertEq(FieldMenus.page(0).getItem(4), null);
+    return true;
+}
+
+(:test)
+function testUpgradeFromTheOldLayoutResetsDataFieldsOnce(logger as Test.Logger) as Boolean {
+    // An install from before pages v2 keeps its stored slot values, which
+    // now mean different cells; the first launch of this version resets them
+    // to the new defaults, once, and leaves units alone.
+    Application.Properties.setValue(FieldSettings.LAYOUT_KEY, 0);       // as an old install reads
+    FieldSettings.write(4, Fields.PUSH_CADENCE);                         // old TECH defaults
+    FieldSettings.write(3, Fields.AVG_SPEED);
+    FieldSettings.setStatute(true);
+    FieldSettings.migrate();
+    PagesFixtures.assertIds(FieldSettings.read(), FieldSettings.defaults());
+    Test.assert(FieldSettings.statute());                               // units untouched
+    // Choices made after the upgrade survive later launches.
+    FieldSettings.write(4, Fields.CALORIES);
+    FieldSettings.migrate();
+    TestSupport.assertEq(FieldSettings.read()[4], Fields.CALORIES);
+    FieldSettings.resetDefaults();
+    FieldSettings.setStatute(false);
     return true;
 }

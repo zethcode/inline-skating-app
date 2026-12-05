@@ -15,6 +15,7 @@ class InlineSkateApp extends Application.AppBase {
     }
 
     function onStart(state as Dictionary?) as Void {
+        FieldSettings.migrate();
         var model = new AppModel(makeController(), makeSource());
         model.source().enable();
         model.tick();
