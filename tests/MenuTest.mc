@@ -21,8 +21,9 @@ function testRootMenuHasBothPagesAndReset(logger as Test.Logger) as Boolean {
     var menu = FieldMenus.root();
     TestSupport.assertEq(MenuFixtures.item(menu, 0).getId(), FieldMenus.ROOT_PAGE0);
     TestSupport.assertEq(MenuFixtures.item(menu, 1).getId(), FieldMenus.ROOT_PAGE1);
-    TestSupport.assertEq(MenuFixtures.item(menu, 2).getId(), FieldMenus.ROOT_RESET);
-    TestSupport.assertEq(menu.getItem(3), null);
+    TestSupport.assertEq(MenuFixtures.item(menu, 2).getId(), FieldMenus.ROOT_UNITS);
+    TestSupport.assertEq(MenuFixtures.item(menu, 3).getId(), FieldMenus.ROOT_RESET);
+    TestSupport.assertEq(menu.getItem(4), null);
     return true;
 }
 
@@ -102,5 +103,19 @@ function testStartViewGearNeedsLayout(logger as Test.Logger) as Boolean {
     Test.assert(!view.gearHit(30, 55));   // before onLayout
     view.onLayout(new Graphics.BufferedBitmap({:width => 240, :height => 240}).getDc());
     Test.assert(view.gearHit(30, 55));
+    return true;
+}
+
+(:test)
+function testUnitsRowShowsAndTogglesTheChoice(logger as Test.Logger) as Boolean {
+    FieldSettings.setStatute(false);
+    var row = MenuFixtures.item(FieldMenus.root(), 2);
+    TestSupport.assertEq(row.getSubLabel(), "Kilometres");
+    FieldMenus.toggleUnits(row);
+    Test.assert(FieldSettings.statute());
+    TestSupport.assertEq(row.getSubLabel(), "Miles");
+    FieldMenus.toggleUnits(row);
+    Test.assert(!FieldSettings.statute());
+    TestSupport.assertEq(row.getSubLabel(), "Kilometres");
     return true;
 }

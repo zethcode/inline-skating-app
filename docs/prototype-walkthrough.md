@@ -30,7 +30,8 @@ missing and never `0` in its place.
 |---|---|---|---|---|---|
 | Start | [ ] | [ ] | [ ] | [ ] | [ ] |
 | Data page — SKATE | [ ] | [ ] | [ ] | [ ] | [ ] |
-| Data page — TECH | [ ] | [ ] | [ ] | [ ] | [ ] |
+| Data page — STATS | [ ] | [ ] | [ ] | [ ] | [ ] |
+| Data page — HEART | [ ] | [ ] | [ ] | [ ] | [ ] |
 | Data page while paused | [ ] | [ ] | [ ] | [ ] | [ ] |
 | Paused | [ ] | [ ] | [ ] | [ ] | [ ] |
 | Discard confirm | [ ] | — | — | — | — |
@@ -139,3 +140,24 @@ Leaving the app mid-session cannot be done by hand (no button exits during a
 session); the save-on-exit path is covered by unit tests.
 
 Connect activity type: ______  Signed off by: ______  Date: ______
+
+
+## 8. STATS, HEART and units — pages-v2 spec
+
+Prototype build. Running the unit tests resets the simulator's data-field
+settings, so set them after testing, not before.
+
+| # | Action | Expected | ✓ |
+|---|---|---|---|
+| 1 | Swipe through the pages | SKATE → STATS → HEART → SKATE; three page dots | [ ] |
+| 2 | SKATE defaults | Speed big; Distance, HR, Time of day below | [ ] |
+| 3 | STATS defaults | Top: TOP (max speed), PACE /KM; bottom: AVG, LAP D, LAP | [ ] |
+| 4 | HEART, scenario `normal`, recording | Band green or blue (zone 2–3), "ZONE n" over the HR; AVG HR, TOP HR below | [ ] |
+| 5 | HEART, before START | Resting HR ~96: dark band, "ZONE 0", white text | [ ] |
+| 6 | HEART, scenario `extremes` | Red band, "ZONE 5", 199 | [ ] |
+| 7 | HEART, scenario `nulls` | Darkest band, "ZONE --", "--" | [ ] |
+| 8 | ⚙ → Distance units | Row shows Kilometres; tap → Miles; tap → Kilometres | [ ] |
+| 9 | Set Miles, back to Start, START | Labels read MPH / MI, values convert | [ ] |
+| 10 | ⚙ → STATS page | Five rows: Top left, Top right, Left, Middle, Right | [ ] |
+| 11 | Reset to defaults → Yes | Fields return to the defaults; units stay as chosen | [ ] |
+| 12 | Phone app (or simulator settings editor) | One dropdown per slot (9) plus Distance units | [ ] |

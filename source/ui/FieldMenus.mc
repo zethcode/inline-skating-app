@@ -9,11 +9,13 @@ module FieldMenus {
     const ROOT_PAGE0 = 0;
     const ROOT_PAGE1 = 1;
     const ROOT_RESET = 2;
+    const ROOT_UNITS = 3;
 
     function root() as WatchUi.Menu2 {
         var menu = new WatchUi.Menu2({:title => Rez.Strings.MenuDataFields});
         menu.addItem(new WatchUi.MenuItem(Rez.Strings.PageSkate, null, ROOT_PAGE0, null));
         menu.addItem(new WatchUi.MenuItem(Rez.Strings.PageStats, null, ROOT_PAGE1, null));
+        menu.addItem(new WatchUi.MenuItem(Rez.Strings.SettingDistanceUnits, unitsName(), ROOT_UNITS, null));
         menu.addItem(new WatchUi.MenuItem(Rez.Strings.MenuReset, null, ROOT_RESET, null));
         return menu;
     }
@@ -57,6 +59,19 @@ module FieldMenus {
         }
     }
 
+    // Km <-> miles; the row's sublabel shows the new choice. Applies from
+    // the next page shown, like every other setting (pages-v2 spec §3).
+    function toggleUnits(row as WatchUi.MenuItem?) as Void {
+        FieldSettings.setStatute(!FieldSettings.statute());
+        if (row != null) {
+            row.setSubLabel(unitsName());
+        }
+    }
+
+    function unitsName() as String {
+        return WatchUi.loadResource(FieldSettings.statute() ? Rez.Strings.UnitsMi : Rez.Strings.UnitsKm) as String;
+    }
+
     function name(fieldId as Number) as String {
         return WatchUi.loadResource(Fields.nameId(fieldId)) as String;
     }
@@ -70,6 +85,11 @@ class FieldRootDelegate extends WatchUi.Menu2InputDelegate {
 
     function onSelect(item as WatchUi.MenuItem) as Void {
         var id = item.getId() as Number;
+        if (id == FieldMenus.ROOT_UNITS) {
+            FieldMenus.toggleUnits(item);
+            WatchUi.requestUpdate();
+            return;
+        }
         if (id == FieldMenus.ROOT_RESET) {
             var prompt = WatchUi.loadResource(Rez.Strings.ConfirmReset) as String;
             WatchUi.pushView(new WatchUi.Confirmation(prompt), new ResetConfirmDelegate(),

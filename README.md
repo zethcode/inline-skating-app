@@ -10,12 +10,15 @@ balance.
 ## Status
 
 - **Done:** all screens, running in the simulator on fake data. These are the
-  Start screen, the SKATE and TECH data pages, Paused (Resume / Save / Discard),
-  the discard confirmation, and the saved summary.
+  Start screen; three data pages — SKATE (one big value and three small),
+  STATS (two medium and three small) and HEART (heart rate on a band coloured by
+  HR zone); Paused (Resume / Save / Discard); the discard confirmation; and the
+  saved summary.
 - **Done:** choose what each data-page slot shows, from 19 fields (speed, pace,
   max speed, HR, HR zone, lap time, calories, time of day, technique metrics, and
   more). Change them on the watch (⚙ on the Start screen) or in the Garmin
-  Connect phone app.
+  Connect phone app. Distance units are an app setting too: km by default,
+  or miles.
 - **Done:** real recording in the release build — start, pause, lap, save,
   discard — with live speed, distance, heart rate, HR zone, calories and time
   of day. Sessions are recorded with the Inline Skating sport type; that
@@ -78,6 +81,9 @@ monkeydo bin/test.prg venusq -t
 
 Look for `PASSED (...)` at the end. `monkeydo -t` exits with status 1 even when
 every test passes.
+
+The test build shares the prototype's saved settings in the simulator, so
+running the tests resets the simulator's data-field choices to the defaults.
 
 To confirm no fake-data code reaches a release build:
 
