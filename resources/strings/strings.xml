@@ -27,34 +27,6 @@
     <string id="NameTimeOfDay">Time of day</string>
     <string id="NameMaxPushCadence">Max push cadence</string>
 
-    <!-- Big-slot labels. Must fit the screen width (FitTest). -->
-    <string id="HeroSpeedKph">SPEED KM/H</string>
-    <string id="HeroSpeedMph">SPEED MPH</string>
-    <string id="HeroDistanceKm">DISTANCE KM</string>
-    <string id="HeroDistanceMi">DISTANCE MI</string>
-    <string id="HeroHeartRate">HEART RATE</string>
-    <string id="HeroAvgSpeedKph">AVG SPEED KM/H</string>
-    <string id="HeroAvgSpeedMph">AVG SPEED MPH</string>
-    <string id="HeroPushCadence">PUSHES/MIN</string>
-    <string id="HeroGlide">GLIDE %</string>
-    <string id="HeroPushIndex">PUSH INDEX</string>
-    <string id="HeroBalance">BALANCE L:R</string>
-    <string id="HeroMaxSpeedKph">MAX SPEED KM/H</string>
-    <string id="HeroMaxSpeedMph">MAX SPEED MPH</string>
-    <string id="HeroPaceKm">PACE /KM</string>
-    <string id="HeroPaceMi">PACE /MI</string>
-    <string id="HeroMaxHr">MAX HR</string>
-    <string id="HeroAvgHr">AVG HR</string>
-    <string id="HeroHrZone">HR ZONE</string>
-    <string id="HeroLapTime">LAP TIME</string>
-    <string id="HeroLapDistanceKm">LAP DISTANCE KM</string>
-    <string id="HeroLapDistanceMi">LAP DISTANCE MI</string>
-    <string id="HeroLapAvgSpeedKph">LAP AVG KM/H</string>
-    <string id="HeroLapAvgSpeedMph">LAP AVG MPH</string>
-    <string id="HeroCalories">CALORIES</string>
-    <string id="HeroTimeOfDay">TIME OF DAY</string>
-    <string id="HeroMaxPushCadence">MAX PUSHES/MIN</string>
-
     <!-- STATS top-cell titles and SKATE unit lines. Must fit 108 px in
          FONT_XTINY (FitTest). -->
     <string id="TitleSpeed">SPEED</string>

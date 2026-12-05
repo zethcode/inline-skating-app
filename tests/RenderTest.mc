@@ -158,13 +158,40 @@ function testHeartPageRendersEveryZone(logger as Test.Logger) as Boolean {
     var dc = new Graphics.BufferedBitmap({:width => 240, :height => 240}).getDc();
     var m = RenderFixtures.model(Scenario.NORMAL, [SessionState.EV_START] as Array<Number>);
     m.pageIndex = 2;
-    var zones = [null, 0, 1, 2, 3, 4, 5] as Array<Number?>;
+    // 9 and -1 are nonsense zones: a strip with no outline, never a crash.
+    var zones = [null, 0, 1, 2, 3, 4, 5, 9, -1] as Array<Number?>;
     for (var i = 0; i < zones.size(); i += 1) {
         m.snapshot.hrZone = zones[i];
         m.snapshot.heartRate = zones[i] == null ? null : 150;
         var view = new DataPageView(m);
         view.onLayout(dc);
         view.onUpdate(dc);
+    }
+    return true;
+}
+
+(:test)
+function testSkateHeroRendersEveryWidth(logger as Test.Logger) as Boolean {
+    // Restyle spec §3.3: lines on both sides, no lines ("10:00" fills the
+    // hero), the upright fallback ("9:59:59"), and "--"; each under a
+    // ten-hour timer with a status title, the widest header.
+    var dc = new Graphics.BufferedBitmap({:width => 240, :height => 240}).getDc();
+    var m = RenderFixtures.model(Scenario.NORMAL, [SessionState.EV_START] as Array<Number>);
+    m.pages = Pages.fromSettings([
+        Fields.LAP_TIME, Fields.DISTANCE, Fields.HEART_RATE, Fields.TIME_OF_DAY,
+        Fields.MAX_SPEED, Fields.LAP_TIME, Fields.AVG_SPEED, Fields.LAP_DISTANCE, Fields.LAP_TIME
+    ] as Array<Number>);
+    m.snapshot.elapsedMs = 36000000 + 59 * 60000;
+    m.snapshot.autoPaused = true;
+    var laps = [61000, 36001000, 35999000, null] as Array<Number?>;
+    for (var i = 0; i < laps.size(); i += 1) {
+        m.snapshot.lapElapsedMs = laps[i];
+        for (var p = 0; p < m.pages.size(); p += 1) {
+            m.pageIndex = p;
+            var view = new DataPageView(m);
+            view.onLayout(dc);
+            view.onUpdate(dc);
+        }
     }
     return true;
 }

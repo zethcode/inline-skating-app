@@ -63,27 +63,7 @@ module Fields {
         ][id] as ResourceId;
     }
 
-    // Label above a value in the big slot; distance and speed carry the unit.
-    function heroLabelId(id as Number, statute as Boolean) as ResourceId {
-        if (id == SPEED)         { return statute ? Rez.Strings.HeroSpeedMph : Rez.Strings.HeroSpeedKph; }
-        if (id == DISTANCE)      { return statute ? Rez.Strings.HeroDistanceMi : Rez.Strings.HeroDistanceKm; }
-        if (id == AVG_SPEED)     { return statute ? Rez.Strings.HeroAvgSpeedMph : Rez.Strings.HeroAvgSpeedKph; }
-        if (id == MAX_SPEED)     { return statute ? Rez.Strings.HeroMaxSpeedMph : Rez.Strings.HeroMaxSpeedKph; }
-        if (id == PACE)          { return statute ? Rez.Strings.HeroPaceMi : Rez.Strings.HeroPaceKm; }
-        if (id == LAP_DISTANCE)  { return statute ? Rez.Strings.HeroLapDistanceMi : Rez.Strings.HeroLapDistanceKm; }
-        if (id == LAP_AVG_SPEED) { return statute ? Rez.Strings.HeroLapAvgSpeedMph : Rez.Strings.HeroLapAvgSpeedKph; }
-        return [
-            Rez.Strings.HeroSpeedKph, Rez.Strings.HeroDistanceKm, Rez.Strings.HeroHeartRate,
-            Rez.Strings.HeroAvgSpeedKph, Rez.Strings.HeroPushCadence, Rez.Strings.HeroGlide,
-            Rez.Strings.HeroPushIndex, Rez.Strings.HeroBalance, Rez.Strings.HeroMaxSpeedKph,
-            Rez.Strings.HeroPaceKm, Rez.Strings.HeroMaxHr, Rez.Strings.HeroAvgHr,
-            Rez.Strings.HeroHrZone, Rez.Strings.HeroLapTime, Rez.Strings.HeroLapDistanceKm,
-            Rez.Strings.HeroLapAvgSpeedKph, Rez.Strings.HeroCalories, Rez.Strings.HeroTimeOfDay,
-            Rez.Strings.HeroMaxPushCadence
-        ][id] as ResourceId;
-    }
-
-    // Short label above a value in a small slot (70 px).
+    // Short label under a value in a small slot (70 px).
     function slotLabelId(id as Number) as ResourceId {
         return [
             Rez.Strings.SlotSpeed, Rez.Strings.SlotDistance, Rez.Strings.SlotHeartRate,
