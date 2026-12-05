@@ -1,5 +1,6 @@
 import Toybox.Application;
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
@@ -42,8 +43,10 @@ class InlineSkateApp extends Application.AppBase {
 
     function onTick() as Void {
         var model = _model;
-        if (model != null) {
-            model.tick();
+        if (model != null && model.tick()) {
+            // An auto lap: the same banner and buzz as a press.
+            model.markLap(System.getTimer());
+            Feedback.lap();
         }
         WatchUi.requestUpdate();
     }

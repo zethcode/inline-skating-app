@@ -1,4 +1,3 @@
-import Toybox.Attention;
 import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
@@ -88,9 +87,7 @@ class DataDelegate extends WatchUi.BehaviorDelegate {
             if (state == SessionState.STATE_RECORDING) {
                 if (_model.send(SessionState.EV_LAP)) {
                     _model.markLap(System.getTimer());
-                    if (Attention has :vibrate) {
-                        Attention.vibrate([new Attention.VibeProfile(75, 250)]);
-                    }
+                    Feedback.lap();
                 }
                 WatchUi.requestUpdate();
             } else if (state == SessionState.STATE_PAUSED) {

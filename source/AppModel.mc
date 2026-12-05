@@ -20,6 +20,11 @@ class AppModel {
     private var _lapStartMs as Number = 0;
     private var _lapStartM  as Float  = 0.0;
 
+    // Auto-lap by a learned loop (auto-lap spec). Each session is a new app
+    // launch, so a new model, so every session starts with auto-lap off.
+    private var _autoLap    as AutoLap = new AutoLap();
+    private var _armedLoopM as Float?  = null;
+
     function initialize(controller as Controller, source as Source) {
         _controller = controller;
         _source = source;
@@ -35,17 +40,8 @@ class AppModel {
             return false;
         }
         if (event == SessionState.EV_LAP) {
-            snapshot.lapNumber += 1;
-            // Read the lap boundary now, not from the last tick, which can be
-            // up to a second old (real-recording spec §4.4).
-            _source.fill(snapshot);
-            var elapsed = snapshot.elapsedMs;
-            var distance = snapshot.distance;
-            _lapStartMs = elapsed == null ? 0 : elapsed;
-            _lapStartM = distance == null ? 0.0 : distance;
-            // The fill above cleared the lap values; recompute so they read 0
-            // now rather than "--" until the next tick.
-            _fillLap();
+            _startLap();
+            _armedLoopM = _autoLap.onManualLap(snapshot.distance) ? _autoLap.loopM() : null;
         } else if (event == SessionState.EV_PAUSE) {
             pausedMenuVisible = true;
         } else if (event == SessionState.EV_RESUME) {
@@ -55,17 +51,47 @@ class AppModel {
         return true;
     }
 
+    // A lap was accepted, from the button or from auto-lap: count it and
+    // restart the lap values.
+    private function _startLap() as Void {
+        snapshot.lapNumber += 1;
+        // Read the lap boundary now, not from the last tick, which can be
+        // up to a second old (real-recording spec §4.4).
+        _source.fill(snapshot);
+        var elapsed = snapshot.elapsedMs;
+        var distance = snapshot.distance;
+        _lapStartMs = elapsed == null ? 0 : elapsed;
+        _lapStartM = distance == null ? 0.0 : distance;
+        // The fill above cleared the lap values; recompute so they read 0
+        // now rather than "--" until the next tick.
+        _fillLap();
+    }
+
     // Called once per second by the app timer. After a save or discard the
     // snapshot is frozen: the summary shows the session that was saved, not
     // whatever a live source reports once the session is gone.
-    function tick() as Void {
+    //
+    // Returns true when it recorded an auto lap, so the caller can show the
+    // banner and buzz. At most one per tick (auto-lap spec §2). The lap goes
+    // to the controller directly, not through send(): it is not a press, so
+    // it must not re-sync the count.
+    function tick() as Boolean {
         var state = _controller.getState();
         snapshot.state = state;
         if (state == SessionState.STATE_SAVED || state == SessionState.STATE_DISCARDED) {
-            return;
+            return false;
         }
         _source.fill(snapshot);
         _fillLap();
+        if (state != SessionState.STATE_RECORDING || !_autoLap.due(snapshot.distance)
+                || !_controller.handle(SessionState.EV_LAP)) {
+            return false;
+        }
+        _startLap();
+        _autoLap.onAutoLap();
+        _armedLoopM = null;
+        snapshot.state = _controller.getState();
+        return true;
     }
 
     // Lap values follow elapsed and distance; before the first lap the lap is
@@ -136,5 +162,11 @@ class AppModel {
 
     function lapBannerVisible(nowMs as Number) as Boolean {
         return nowMs < _lapBannerUntil;
+    }
+
+    // The loop the latest lap learned, when that lap was the press that
+    // turned auto-lap on; null after any other lap. The banner shows it.
+    function armedLoopM() as Float? {
+        return _armedLoopM;
     }
 }
