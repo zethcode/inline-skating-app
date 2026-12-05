@@ -140,6 +140,10 @@
     <string id="SettingDistanceUnits">Distance units</string>
     <string id="UnitsKm">Kilometres</string>
     <string id="UnitsMi">Miles</string>
+    <string id="SettingSatellites">Satellites</string>
+    <string id="SatellitesGps">GPS only</string>
+    <string id="SatellitesGlonass">GPS + GLONASS</string>
+    <string id="SatellitesGalileo">GPS + Galileo</string>
 
     <!-- Shown by the release build until the real SessionController exists -->
     <string id="ErrNoRecorder">Recording not built yet</string>

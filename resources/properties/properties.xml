@@ -11,6 +11,8 @@
     <property id="Page1Slot2" type="number">13</property>
     <!-- 0 = km (default), 1 = miles; FieldSettings.UNITS_* -->
     <property id="DistanceUnits" type="number">0</property>
+    <!-- 0 = GPS only, 1 = GPS + GLONASS (default), 2 = GPS + Galileo; Satellites.* -->
+    <property id="Satellites" type="number">1</property>
     <!-- FieldSettings.migrate(): 0 until the pages-v2 layout reset has run. -->
     <property id="LayoutVersion" type="number">0</property>
 </properties>
