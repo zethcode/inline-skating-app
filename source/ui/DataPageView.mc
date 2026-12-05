@@ -276,7 +276,8 @@ class DataPageView extends WatchUi.View {
             _drawGradient(dc, g, g.heroBottom, [Theme.CYAN, Theme.YELLOW] as Array<Number>);
         }
 
-        var footerH = g.dotsY - 8 - g.footerTop;
+        var top = g.dividerTop(page.kind == Pages.HEART);
+        var footerH = g.dividerBottom - top;
         var halfX = g.insetX + g.duoCellWidth - 1;
         if (page.kind == Pages.DUO) {
             dc.setColor(Theme.ORANGE, Graphics.COLOR_TRANSPARENT);
@@ -284,10 +285,10 @@ class DataPageView extends WatchUi.View {
         }
         dc.setColor(divider, Graphics.COLOR_TRANSPARENT);
         if (page.footer.size() == 3) {
-            dc.fillRectangle(g.cellLeft(1) - 1, g.footerTop, LayoutGeometry.RULE_W, footerH);
-            dc.fillRectangle(g.cellLeft(2) - 1, g.footerTop, LayoutGeometry.RULE_W, footerH);
+            dc.fillRectangle(g.cellLeft(1) - 1, top, LayoutGeometry.RULE_W, footerH);
+            dc.fillRectangle(g.cellLeft(2) - 1, top, LayoutGeometry.RULE_W, footerH);
         } else {
-            dc.fillRectangle(halfX, g.footerTop, LayoutGeometry.RULE_W, footerH);
+            dc.fillRectangle(halfX, top, LayoutGeometry.RULE_W, footerH);
         }
     }
 

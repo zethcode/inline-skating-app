@@ -53,6 +53,7 @@ module LayoutGeometry {
         var duoPairValueY as Number;   // STATS cell without a unit: value,
         var duoPairTitleY as Number;   //   title
         var zoneSegWidth  as Number;
+        var dividerBottom as Number;   // footer dividers end here
 
         function initialize(w as Number, h as Number) {
             width  = w;
@@ -88,6 +89,7 @@ module LayoutGeometry {
             duoCellWidth = (w - 2 * insetX) / 2;
             duoMaxWidth  = duoCellWidth - TEXT_PAD;
             zoneSegWidth = (w - 2 * insetX + ZONE_GAP) / 5 - ZONE_GAP;
+            dividerBottom = dotsY - 8;
         }
 
         // Left edge of footer cell `i` (0..2); cells 1 and 2 have a divider here.
@@ -114,6 +116,12 @@ module LayoutGeometry {
         function speedLineLength(valueWidth as Number) as Number {
             var len = centerX - valueWidth / 2 - SPEED_GAP - insetX;
             return len < SPEED_MIN ? 0 : len;
+        }
+
+        // Where the footer dividers start: right after the rule, or below the
+        // zone strip on HEART.
+        function dividerTop(heart as Boolean) as Number {
+            return heart ? heroBottom + ZONE_STRIP_H : footerTop;
         }
 
         // Left edge of HEART zone segment `i` (0..4, zone i + 1).

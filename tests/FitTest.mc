@@ -252,6 +252,11 @@ function testZoneStripAndHeartFooterFit(logger as Test.Logger) as Boolean {
         Test.assert(g.zoneSegLeft(i) + g.zoneSegWidth < g.zoneSegLeft(i + 1));
     }
     Test.assert(g.zoneSegLeft(4) + g.zoneSegWidth <= 240 - g.insetX);
+    // Footer dividers start below the strip on HEART, right after the rule
+    // elsewhere; they run to the same bottom.
+    Test.assert(g.dividerTop(true) >= g.heroBottom + LayoutGeometry.ZONE_STRIP_H);
+    TestSupport.assertEq(g.dividerTop(false), g.footerTop);
+    Test.assert(g.dividerTop(true) < g.dividerBottom);
     // A heart icon and its label share a 112 px cell.
     Test.assert(LayoutGeometry.FOOT_ICON <= Graphics.getFontHeight(Fonts.LABEL));
     var ids = [Fields.AVG_HR, Fields.MAX_HR] as Array<Number>;
