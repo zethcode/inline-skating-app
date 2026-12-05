@@ -77,8 +77,10 @@ once.
 
 ## 6. Settings
 
-Change data fields and distance units on the watch: on the Start screen, tap
-⚙. The phone settings page in Garmin Connect may not be available for a
+Change data fields, distance units and satellites on the watch: on the Start
+screen, tap ⚙. Satellites (GPS + GLONASS by default, GPS + Galileo, or GPS
+only) is the app's own setting; the watch's system satellite setting does not
+apply to Connect IQ apps. A change restarts GPS on the Start screen. The phone settings page in Garmin Connect may not be available for a
 sideloaded app; the watch menu covers everything it would.
 
 ## 7. Remove

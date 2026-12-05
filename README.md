@@ -19,6 +19,9 @@ balance.
   more). Change them on the watch (⚙ on the Start screen) or in the Garmin
   Connect phone app. Distance units are an app setting too: km by default,
   or miles.
+- **Done:** a Satellites setting (⚙ on the Start screen): GPS + GLONASS by
+  default, GPS + Galileo, or GPS only. The watch's own satellite setting
+  does not apply to Connect IQ apps, so the app asks for these itself.
 - **Done:** real recording in the release build — start, pause, lap, save,
   discard — with live speed, distance, heart rate, HR zone, calories and time
   of day. Sessions are recorded with the Inline Skating sport type; that

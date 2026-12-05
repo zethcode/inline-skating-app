@@ -205,3 +205,19 @@ by itself; watch LAP D on STATS.
 | 10 | Skate 5 loops without pressing | 5 auto laps, each near the line; note how far off the 5th is: ______ m | [ ] |
 | 11 | Press at the line | The next auto laps land near the line again | [ ] |
 | 12 | Save; open Garmin Connect | Every lap (manual and auto) is listed with its distance | [ ] |
+
+## 11. Satellites — satellites spec
+
+**Release build, outdoors**, open sky. GPS fix needs to be outside; indoors
+GPS SEARCHING is expected.
+
+| # | Action | Expected | ✓ |
+|---|---|---|---|
+| 1 | ⚙ on the Start screen | A Satellites row reading GPS + GLONASS | [ ] |
+| 2 | Tap it three times | GPS + Galileo, GPS only, GPS + GLONASS; back to Start | [ ] |
+| 3 | Close and reopen the app | The choice is kept | [ ] |
+| 4 | GPS + GLONASS: open the app, time to GPS READY | ______ s | [ ] |
+| 5 | GPS only: same | ______ s (usually slower) | [ ] |
+| 6 | GPS + Galileo: same | ______ s | [ ] |
+| 7 | Change the choice on the Start screen while READY | It may drop to SEARCHING briefly, then READY again | [ ] |
+| 8 | A short skate with the default | Speed and distance move; the saved activity has a track | [ ] |

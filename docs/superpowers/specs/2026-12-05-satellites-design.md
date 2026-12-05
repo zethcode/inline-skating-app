@@ -55,6 +55,10 @@ combination with an exception.
   (3.2.0 and later). Both with `:acquisitionType => LOCATION_CONTINUOUS`.
 - **Fallback:** if `enableLocationEvents` throws, it is called again with plain
   `LOCATION_CONTINUOUS` (GPS only).
+  On the 3.3.1 firmware `hasConfigurationSupport` does not exist, so the
+  request uses `:constellations`; the `CONFIGURATION_*` values are compile-time
+  constants and cost nothing there. Checked in the simulator: the release
+  build on `venusqm` takes the `:configuration` path for GPS + GLONASS.
 - **When it applies:** GPS starts on app start with the stored choice, as
   today. When the Start screen is shown again (back from the ⚙ menu), and
   when phone settings change while no session has started, GPS is
