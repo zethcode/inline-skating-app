@@ -83,8 +83,14 @@ function testEveryFieldFitsEverySlot(logger as Test.Logger) as Boolean {
 function testFontsStepDown(logger as Test.Logger) as Boolean {
     var dc = FitFixtures.dc();
     var g = new LayoutGeometry.Hero(240, 240);
-    // Short values keep the biggest font.
-    TestSupport.assertEq(Fonts.pick(dc, "199.8", Fonts.heroList(), g.heroMaxWidth), Graphics.FONT_NUMBER_THAI_HOT);
+    // Short values keep the italic hero font; a ten-hour lap falls back to
+    // the biggest upright one (restyle spec §2). A FontResource is compared
+    // by reference: assertEq cannot format one.
+    var hero = Fonts.heroList();
+    TestSupport.assertEq(Graphics.getFontHeight(hero[0]), 73);   // the generated italic
+    Test.assert(Fonts.pick(dc, "199.8", hero, g.heroMaxWidth) == hero[0]);
+    Test.assert(Fonts.pick(dc, "10:00", hero, g.heroMaxWidth) == hero[0]);
+    TestSupport.assertEq(Fonts.pick(dc, "9:59:59", hero, g.heroMaxWidth), Graphics.FONT_NUMBER_HOT);
     TestSupport.assertEq(Fonts.pick(dc, "100.0", Fonts.slotList(), g.slotMaxWidth), Graphics.FONT_NUMBER_MILD);
     // A long lap time steps down in a small slot.
     TestSupport.assertEq(Fonts.pick(dc, "9:59:59", Fonts.slotList(), g.slotMaxWidth), Graphics.FONT_MEDIUM);

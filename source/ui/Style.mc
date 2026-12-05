@@ -1,5 +1,6 @@
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.WatchUi;
 
 // Font roles. Sizes were chosen from measured venusq metrics and are
 // guarded by tests/FitTest.mc: change a font here and FitTest says whether
@@ -11,10 +12,18 @@ module Fonts {
     const MENU     = Graphics.FONT_MEDIUM;
     const LABEL    = Graphics.FONT_XTINY;
 
-    // A value steps down this list until it fits (configurable-fields §5.2).
+    // How far the italic hero digits' ink leans past their advances, as
+    // printed by tools/make_bmfont.py. getTextWidthInPixels cannot see it.
+    const HERO_INK_LEFT  = 1;
+    const HERO_INK_RIGHT = 3;
+
+    // A value steps down this list until it fits (configurable-fields §5.2):
+    // the italic hero font first (restyle spec §2), then upright. Loads the
+    // italic font, so call it once per layout, not per frame.
     function heroList() as Array<Graphics.FontType> {
         return [
-            Graphics.FONT_NUMBER_THAI_HOT, Graphics.FONT_NUMBER_HOT, Graphics.FONT_NUMBER_MEDIUM
+            WatchUi.loadResource(Rez.Fonts.HeroItalic) as Graphics.FontResource,
+            Graphics.FONT_NUMBER_HOT, Graphics.FONT_NUMBER_MEDIUM
         ] as Array<Graphics.FontType>;
     }
 
