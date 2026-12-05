@@ -1,4 +1,5 @@
 import Toybox.Lang;
+import Toybox.WatchUi;
 
 // A field id names one displayable value. Ids are stored in the slot settings,
 // so they are frozen: new fields take new ids, a retired field leaves its id
@@ -93,6 +94,62 @@ module Fields {
             Rez.Strings.SlotLapAvgSpeed, Rez.Strings.SlotCalories, Rez.Strings.SlotTimeOfDay,
             Rez.Strings.SlotMaxPushCadence
         ][id] as ResourceId;
+    }
+
+    // Title in a STATS top cell and the SKATE unit line (restyle spec §3.4).
+    // Fits 108 px in FONT_XTINY (FitTest).
+    function titleId(id as Number) as ResourceId {
+        return [
+            Rez.Strings.TitleSpeed, Rez.Strings.TitleDistance, Rez.Strings.TitleHeartRate,
+            Rez.Strings.TitleAvgSpeed, Rez.Strings.TitlePushCadence, Rez.Strings.TitleGlide,
+            Rez.Strings.TitlePushIndex, Rez.Strings.TitleBalance, Rez.Strings.TitleMaxSpeed,
+            Rez.Strings.TitlePace, Rez.Strings.TitleMaxHr, Rez.Strings.TitleAvgHr,
+            Rez.Strings.TitleHrZone, Rez.Strings.TitleLapTime, Rez.Strings.TitleLapDistance,
+            Rez.Strings.TitleLapAvgSpeed, Rez.Strings.TitleCalories, Rez.Strings.TitleTimeOfDay,
+            Rez.Strings.TitleMaxPushCadence
+        ][id] as ResourceId;
+    }
+
+    // The unit under a value, following the units setting; null when the
+    // field has none.
+    function unitId(id as Number, statute as Boolean) as ResourceId? {
+        if (id == SPEED || id == AVG_SPEED || id == MAX_SPEED || id == LAP_AVG_SPEED) {
+            return statute ? Rez.Strings.UnitMph : Rez.Strings.UnitKph;
+        }
+        if (id == DISTANCE || id == LAP_DISTANCE) {
+            return statute ? Rez.Strings.UnitMiCaps : Rez.Strings.UnitKmCaps;
+        }
+        if (id == PACE) { return statute ? Rez.Strings.UnitMinMi : Rez.Strings.UnitMinKm; }
+        if (id == HEART_RATE || id == MAX_HR || id == AVG_HR) { return Rez.Strings.UnitBpm; }
+        if (id == PUSH_CADENCE || id == MAX_PUSH_CADENCE) { return Rez.Strings.UnitPushMin; }
+        if (id == GLIDE)    { return Rez.Strings.UnitPercent; }
+        if (id == BALANCE)  { return Rez.Strings.UnitBalance; }
+        if (id == CALORIES) { return Rez.Strings.UnitKcal; }
+        return null;
+    }
+
+    // The line under the SKATE hero value: Speed's unit alone, as in the
+    // mockup; otherwise the title, then the unit when there is one, so the
+    // four speed fields stay distinguishable (restyle spec §3.3).
+    function heroLine(id as Number, statute as Boolean) as String {
+        var unitRez = unitId(id, statute);
+        var unit = unitRez == null ? null : WatchUi.loadResource(unitRez) as String;
+        if (id == SPEED && unit != null) { return unit; }
+        var title = WatchUi.loadResource(titleId(id)) as String;
+        return unit == null ? title : title + " " + unit;
+    }
+
+    // Colour of a field's small-slot label, by kind (restyle spec §3.6).
+    function accentColor(id as Number) as Number {
+        if (id == HEART_RATE || id == MAX_HR || id == AVG_HR || id == HR_ZONE) { return Theme.RED; }
+        if (id == TIME_OF_DAY) { return Theme.YELLOW; }
+        if (id == LAP_TIME || id == LAP_DISTANCE || id == LAP_AVG_SPEED) { return Theme.BLUE; }
+        if (id == CALORIES) { return Theme.ORANGE; }
+        if (id == PUSH_CADENCE || id == MAX_PUSH_CADENCE || id == GLIDE
+                || id == PUSH_INDEX || id == BALANCE) {
+            return Theme.PURPLE;
+        }
+        return Theme.CYAN;
     }
 
     // The order fields appear in the picker: grouped, independent of ids.

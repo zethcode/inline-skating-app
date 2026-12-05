@@ -47,22 +47,62 @@ function testPickerOrderHasEveryFieldOnce(logger as Test.Logger) as Boolean {
 }
 
 (:test)
-function testEveryFieldHasThreeLabels(logger as Test.Logger) as Boolean {
+function testEveryFieldHasItsLabels(logger as Test.Logger) as Boolean {
     for (var id = 0; id < Fields.COUNT; id += 1) {
         Test.assert(FieldsFixtures.text(Fields.nameId(id)).length() > 0);
-        Test.assert(FieldsFixtures.text(Fields.heroLabelId(id, false)).length() > 0);
-        Test.assert(FieldsFixtures.text(Fields.heroLabelId(id, true)).length() > 0);
+        Test.assert(FieldsFixtures.text(Fields.titleId(id)).length() > 0);
         Test.assert(FieldsFixtures.text(Fields.slotLabelId(id)).length() > 0);
     }
     return true;
 }
 
 (:test)
-function testDistanceAndSpeedLabelsCarryUnits(logger as Test.Logger) as Boolean {
-    TestSupport.assertEq(FieldsFixtures.text(Fields.heroLabelId(Fields.SPEED, false)), "SPEED KM/H");
-    TestSupport.assertEq(FieldsFixtures.text(Fields.heroLabelId(Fields.SPEED, true)), "SPEED MPH");
-    TestSupport.assertEq(FieldsFixtures.text(Fields.heroLabelId(Fields.LAP_DISTANCE, true)), "LAP DISTANCE MI");
-    TestSupport.assertEq(FieldsFixtures.text(Fields.heroLabelId(Fields.PACE, false)), "PACE /KM");
+function testTitlesAndUnitsForEveryField(logger as Test.Logger) as Boolean {
+    // Restyle spec §3.4: title, km unit, miles unit ("" = no unit), by id.
+    var table = [
+        ["SPEED", "KM/H", "MPH"], ["DISTANCE", "KM", "MI"], ["HEART", "BPM", "BPM"],
+        ["AVG SPEED", "KM/H", "MPH"], ["CADENCE", "PUSH/MIN", "PUSH/MIN"], ["GLIDE", "%", "%"],
+        ["PUSH IDX", "", ""], ["BALANCE", "L:R", "L:R"], ["MAX SPEED", "KM/H", "MPH"],
+        ["PACE", "MIN/KM", "MIN/MI"], ["MAX HR", "BPM", "BPM"], ["AVG HR", "BPM", "BPM"],
+        ["HR ZONE", "", ""], ["LAP TIME", "", ""], ["LAP DIST", "KM", "MI"],
+        ["LAP AVG", "KM/H", "MPH"], ["CALORIES", "KCAL", "KCAL"], ["CLOCK", "", ""],
+        ["MAX CAD", "PUSH/MIN", "PUSH/MIN"]
+    ] as Array<Array<String> >;
+    TestSupport.assertEq(table.size(), Fields.COUNT);
+    for (var id = 0; id < Fields.COUNT; id += 1) {
+        TestSupport.assertEq(FieldsFixtures.text(Fields.titleId(id)), table[id][0]);
+        for (var u = 0; u < 2; u += 1) {
+            var unit = Fields.unitId(id, u == 1);
+            TestSupport.assertEq(unit == null ? "" : FieldsFixtures.text(unit), table[id][1 + u]);
+        }
+    }
+    return true;
+}
+
+(:test)
+function testHeroLineNamesTheFieldUnlessItIsSpeed(logger as Test.Logger) as Boolean {
+    TestSupport.assertEq(Fields.heroLine(Fields.SPEED, false), "KM/H");
+    TestSupport.assertEq(Fields.heroLine(Fields.SPEED, true), "MPH");
+    TestSupport.assertEq(Fields.heroLine(Fields.AVG_SPEED, false), "AVG SPEED KM/H");
+    TestSupport.assertEq(Fields.heroLine(Fields.LAP_DISTANCE, true), "LAP DIST MI");
+    TestSupport.assertEq(Fields.heroLine(Fields.HEART_RATE, false), "HEART BPM");
+    TestSupport.assertEq(Fields.heroLine(Fields.LAP_TIME, false), "LAP TIME");
+    return true;
+}
+
+(:test)
+function testAccentColourForEveryField(logger as Test.Logger) as Boolean {
+    // Restyle spec §3.6, by id.
+    var expected = [
+        Theme.CYAN, Theme.CYAN, Theme.RED, Theme.CYAN, Theme.PURPLE, Theme.PURPLE,
+        Theme.PURPLE, Theme.PURPLE, Theme.CYAN, Theme.CYAN, Theme.RED, Theme.RED,
+        Theme.RED, Theme.BLUE, Theme.BLUE, Theme.BLUE, Theme.ORANGE, Theme.YELLOW,
+        Theme.PURPLE
+    ] as Array<Number>;
+    TestSupport.assertEq(expected.size(), Fields.COUNT);
+    for (var id = 0; id < Fields.COUNT; id += 1) {
+        TestSupport.assertEq(Fields.accentColor(id), expected[id]);
+    }
     return true;
 }
 
@@ -71,7 +111,7 @@ function testPushIndexIsNeverCalledPower(logger as Test.Logger) as Boolean {
     // Spec §7.3: a wrist accelerometer cannot measure watts.
     var labels = [
         FieldsFixtures.text(Fields.nameId(Fields.PUSH_INDEX)),
-        FieldsFixtures.text(Fields.heroLabelId(Fields.PUSH_INDEX, false)),
+        FieldsFixtures.text(Fields.titleId(Fields.PUSH_INDEX)),
         FieldsFixtures.text(Fields.slotLabelId(Fields.PUSH_INDEX))
     ] as Array<String>;
     for (var i = 0; i < labels.size(); i += 1) {

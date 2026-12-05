@@ -55,6 +55,41 @@
     <string id="HeroTimeOfDay">TIME OF DAY</string>
     <string id="HeroMaxPushCadence">MAX PUSHES/MIN</string>
 
+    <!-- STATS top-cell titles and SKATE unit lines. Must fit 108 px in
+         FONT_XTINY (FitTest). -->
+    <string id="TitleSpeed">SPEED</string>
+    <string id="TitleDistance">DISTANCE</string>
+    <string id="TitleHeartRate">HEART</string>
+    <string id="TitleAvgSpeed">AVG SPEED</string>
+    <string id="TitlePushCadence">CADENCE</string>
+    <string id="TitleGlide">GLIDE</string>
+    <string id="TitlePushIndex">PUSH IDX</string>
+    <string id="TitleBalance">BALANCE</string>
+    <string id="TitleMaxSpeed">MAX SPEED</string>
+    <string id="TitlePace">PACE</string>
+    <string id="TitleMaxHr">MAX HR</string>
+    <string id="TitleAvgHr">AVG HR</string>
+    <string id="TitleHrZone">HR ZONE</string>
+    <string id="TitleLapTime">LAP TIME</string>
+    <string id="TitleLapDistance">LAP DIST</string>
+    <string id="TitleLapAvgSpeed">LAP AVG</string>
+    <string id="TitleCalories">CALORIES</string>
+    <string id="TitleTimeOfDay">CLOCK</string>
+    <string id="TitleMaxPushCadence">MAX CAD</string>
+
+    <!-- Units under a value -->
+    <string id="UnitKph">KM/H</string>
+    <string id="UnitMph">MPH</string>
+    <string id="UnitKmCaps">KM</string>
+    <string id="UnitMiCaps">MI</string>
+    <string id="UnitMinKm">MIN/KM</string>
+    <string id="UnitMinMi">MIN/MI</string>
+    <string id="UnitBpm">BPM</string>
+    <string id="UnitPushMin">PUSH/MIN</string>
+    <string id="UnitPercent">%</string>
+    <string id="UnitBalance">L:R</string>
+    <string id="UnitKcal">KCAL</string>
+
     <!-- Small-slot labels. Must fit 70 px in FONT_XTINY (FitTest). -->
     <string id="SlotSpeed">SPEED</string>
     <string id="SlotDistance">DIST</string>

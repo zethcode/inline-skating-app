@@ -108,9 +108,17 @@ function testEveryLabelFits(logger as Test.Logger) as Boolean {
         var w = FitFixtures.width(dc, slot, Fonts.LABEL);
         if (w > g.slotMaxWidth) { logger.debug("slot label '" + slot + "' = " + w); }
         Test.assert(w <= g.slotMaxWidth);
+        // STATS titles and units fit a top cell; the SKATE line fits the hero.
+        var title = FitFixtures.label(Fields.titleId(id));
+        w = FitFixtures.width(dc, title, Fonts.LABEL);
+        if (w > g.duoMaxWidth) { logger.debug("title '" + title + "' = " + w); }
+        Test.assert(w <= g.duoMaxWidth);
         for (var u = 0; u < 2; u += 1) {
-            var hero = FitFixtures.label(Fields.heroLabelId(id, u == 1));
-            Test.assert(FitFixtures.width(dc, hero, Fonts.LABEL) <= g.heroMaxWidth);
+            var unit = Fields.unitId(id, u == 1);
+            if (unit != null) {
+                Test.assert(FitFixtures.width(dc, FitFixtures.label(unit), Fonts.LABEL) <= g.duoMaxWidth);
+            }
+            Test.assert(FitFixtures.width(dc, Fields.heroLine(id, u == 1), Fonts.LABEL) <= g.heroMaxWidth);
         }
     }
     return true;

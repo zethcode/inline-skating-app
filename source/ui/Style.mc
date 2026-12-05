@@ -70,4 +70,38 @@ module Theme {
     const ZONE_3    = 0x43A047;
     const ZONE_4    = 0xFB8C00;
     const ZONE_5    = 0xE53935;
+
+    // Restyle accents (restyle spec §3).
+    const CYAN       = 0x2EC4D6;   // SKATE icon; speed and distance labels
+    const BLUE       = 0x3B9BF5;   // STATS icon; lap labels
+    const GREEN      = 0x4CD964;   // HEART icon
+    const EMERALD    = 0x2ECC71;   // SKATE header rule
+    const YELLOW     = 0xF1C40F;   // footer dividers; time labels
+    const ORANGE     = 0xFF7A33;   // STATS top divider; energy labels
+    const RED        = 0xFF4D5E;   // heart labels
+    const PURPLE     = 0xB388FF;   // technique labels
+    const SPEED_LINE = 0x0E5960;   // speed lines, inner end
+    const SPEED_EDGE = 0x06282B;   // speed lines, at the screen edge
+
+    // `a` to `b` by `t` (0.0..1.0), per RGB channel. The screen has no alpha,
+    // so every gradient is solid segments of these colours.
+    function blend(a as Number, b as Number, t as Float) as Number {
+        var out = 0;
+        for (var shift = 16; shift >= 0; shift -= 8) {
+            var ca = (a >> shift) & 0xFF;
+            var cb = (b >> shift) & 0xFF;
+            out = (out << 8) | (ca + ((cb - ca) * t).toNumber());
+        }
+        return out;
+    }
+
+    // Colour of segment `i` of `n` (n >= 2) across evenly spaced `stops`; the
+    // first and last segments are exactly the end stops.
+    function gradient(stops as Array<Number>, i as Number, n as Number) as Number {
+        var spans = stops.size() - 1;
+        var pos = i.toFloat() * spans / (n - 1);
+        var k = pos.toNumber();
+        if (k >= spans) { return stops[spans]; }
+        return blend(stops[k], stops[k + 1], pos - k);
+    }
 }
