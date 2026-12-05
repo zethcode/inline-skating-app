@@ -27,7 +27,7 @@ class SummaryView extends WatchUi.View {
     function onLayout(dc as Graphics.Dc) as Void {
         _w = dc.getWidth();
         _h = dc.getHeight();
-        _statute = System.getDeviceSettings().distanceUnits == System.UNIT_STATUTE;
+        _statute = FieldSettings.statute();
         _saved = WatchUi.loadResource(Rez.Strings.Saved) as String;
         _labels = [
             WatchUi.loadResource(Rez.Strings.SummaryTime) as String,

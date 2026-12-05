@@ -3,7 +3,10 @@ import Toybox.Test;
 
 (:test)
 module ModelFixtures {
+    // Tests share the simulator's saved settings with the prototype app, so a
+    // model must never be built on whatever layout was last saved there.
     function model() as AppModel {
+        FieldSettings.resetDefaults();
         return new AppModel(new FakeController(), new FakeSource(Scenario.NORMAL, 1));
     }
 

@@ -184,4 +184,10 @@
             <listEntry value="17">@Strings.NameTimeOfDay</listEntry>
         </settingConfig>
     </setting>
+    <setting propertyKey="@Properties.DistanceUnits" title="@Strings.SettingDistanceUnits">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.UnitsKm</listEntry>
+            <listEntry value="1">@Strings.UnitsMi</listEntry>
+        </settingConfig>
+    </setting>
 </settings>

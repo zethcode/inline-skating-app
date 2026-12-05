@@ -124,6 +124,10 @@
     <string id="SettingPage1Slot1">TECH page - middle</string>
     <string id="SettingPage1Slot2">TECH page - right</string>
 
+    <string id="SettingDistanceUnits">Distance units</string>
+    <string id="UnitsKm">Kilometres</string>
+    <string id="UnitsMi">Miles</string>
+
     <!-- Shown by the release build until the real SessionController exists -->
     <string id="ErrNoRecorder">Recording not built yet</string>
     <string id="ErrStartFailed">Couldn't start recording</string>

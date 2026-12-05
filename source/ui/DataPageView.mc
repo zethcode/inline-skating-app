@@ -35,7 +35,7 @@ class DataPageView extends WatchUi.View {
     function onLayout(dc as Graphics.Dc) as Void {
         _geo = new LayoutGeometry.Hero(dc.getWidth(), dc.getHeight());
         var settings = System.getDeviceSettings();
-        _statute = settings.distanceUnits == System.UNIT_STATUTE;
+        _statute = FieldSettings.statute();
         _is24 = settings.is24Hour;
         _heroFonts = Fonts.heroList();
         _slotFonts = Fonts.slotList();

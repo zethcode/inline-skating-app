@@ -57,6 +57,26 @@ module FieldSettings {
         Application.Properties.setValue(keys()[slot], fieldId);
     }
 
+    // Distance units: an app setting, default km (pages-v2 spec §3). The
+    // watch's own unit setting is deliberately not consulted.
+    const UNITS_KEY = "DistanceUnits";
+    const UNITS_KM  = 0;
+    const UNITS_MI  = 1;
+
+    // Anything but an explicit "miles" reads as km.
+    function statuteFrom(raw as Object?) as Boolean {
+        return raw instanceof Number && raw == UNITS_MI;
+    }
+
+    function statute() as Boolean {
+        return statuteFrom(readRaw(UNITS_KEY));
+    }
+
+    function setStatute(statute as Boolean) as Void {
+        Application.Properties.setValue(UNITS_KEY, statute ? UNITS_MI : UNITS_KM);
+    }
+
+    // Data fields only; units are left as they are.
     function resetDefaults() as Void {
         var names = keys();
         var ids = defaults();

@@ -25,7 +25,7 @@ class PausedView extends WatchUi.View {
 
     function onLayout(dc as Graphics.Dc) as Void {
         _geo = new LayoutGeometry.Paused(dc.getWidth(), dc.getHeight());
-        _statute = System.getDeviceSettings().distanceUnits == System.UNIT_STATUTE;
+        _statute = FieldSettings.statute();
         _title = WatchUi.loadResource(Rez.Strings.HeaderPaused) as String;
         _rows = [
             WatchUi.loadResource(Rez.Strings.Resume) as String,
