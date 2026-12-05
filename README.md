@@ -27,7 +27,8 @@ balance.
   number with speed lines, colour-coded labels, and a zone strip on HEART.
 - **Done:** auto-lap by a learned loop: press the bottom button at the start
   line, skate one loop, press again, and a lap is recorded every loop from
-  then on. A press re-syncs it to the line.
+  then on. A press re-syncs it to the line. Any two presses 100 m or more
+  apart turn it on, and it stays on until the session is saved or discarded.
 - **Not yet:** auto-pause; the technique metrics (push cadence,
   glide, push index, balance), which show `--` until the accelerometer
   pipeline exists.
