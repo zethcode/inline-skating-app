@@ -4,10 +4,10 @@
 **Builds on:** `docs/superpowers/specs/2026-12-05-pages-v2-design.md` (three pages,
 nine slots, units)
 **Status:** The design was agreed with the owner in brainstorming, from their
-reference image and browser mockups. Not yet built. The owner chose **auto
-mode** for spec → plan → build → review, stopping only for merge and push, and
-asked to continue in a fresh session. Next step: run spec self-review, then
-`superpowers:writing-plans`.
+reference image and browser mockups. Self-reviewed on 2026-12-05 against
+measurements on `venusq` (§6 lists what the review settled on the owner's
+behalf). The owner chose **auto mode** for spec → plan → build → review,
+stopping only for merge and push.
 
 Where this document and the earlier ones disagree, this one wins.
 
@@ -39,7 +39,8 @@ labels, and a zone strip on HEART.
 3. Release-build memory stays within budget. Measured: the italic font costs
    about 2.6 KB when loaded.
 4. Nothing outside the visual layer changes behaviour. The existing suite
-   (153 tests) still passes, updated only where it pins visual positions.
+   (153 tests) still passes, updated only where it pins visual positions or
+   the labels this restyle replaces.
 
 ---
 
@@ -56,7 +57,11 @@ labels, and a zone strip on HEART.
   box is fitted to the digits (line height 73).
 - **Generator:** `tools/make_bmfont.py` (Appendix A), standard library plus
   Pillow, run with `.venv/bin/python -I`. It writes `heroItalic.fnt`
-  (BMFont text format) and `heroItalic.png` (sheet 633 × 73, RGBA).
+  (BMFont text format) and `heroItalic.png` (sheet 633 × 73, RGBA), and
+  prints how far the ink leans past the glyph advances: **1 px left, 3 px
+  right**. `Fonts.HERO_INK_LEFT` and `Fonts.HERO_INK_RIGHT` record those
+  numbers. They are not visible to `getTextWidthInPixels`, so the speed-line
+  gap (§3.3) must exceed them, which a test asserts.
   - Resource: `resources/fonts/fonts.xml` →
     `<font id="HeroItalic" filename="heroItalic.fnt" antialias="true"/>`.
   - Both builds need it, so it goes in the main `resources/`.
@@ -72,7 +77,10 @@ labels, and a zone strip on HEART.
   | `"10:00"` | 206 px |
   | `"0.0"` | 116 px |
   | `"--"` | 70 px |
-  | `"9:59:59"` | **277 px: does not fit**, falls back to upright |
+  | `"9:59:59"` | **277 px: does not fit**, falls back to upright (`FONT_NUMBER_HOT`: 132 px) |
+
+  Other heights measured on `venusq`: `FONT_XTINY` (and `FONT_MEDIUM`) 26,
+  `FONT_NUMBER_MILD` 35, `FONT_NUMBER_MEDIUM` 47, `FONT_NUMBER_HOT` 57.
 
 - **Hero font list** becomes `[HeroItalic, FONT_NUMBER_HOT, FONT_NUMBER_MEDIUM]`.
   `Fonts.pick` already picks the first font that fits. The italic font is
@@ -92,13 +100,17 @@ segments, because the screen is 16-bit with no alpha blending.
   - SKATE: an inline skate, cyan `0x2EC4D6`.
   - STATS: three bars, blue `0x3B9BF5`.
   - HEART: a heart, green `0x4CD964`.
-- **Right:** a small GPS dot (radius about 4, coloured as now), then the
-  elapsed time.
+- **Right:** a small GPS dot (radius 3, coloured as now), then the elapsed
+  time. The time is right-aligned at `w − inset − 4`; the dot sits 3 px left
+  of the time's measured width, so it follows the time as it grows.
 - PAUSED, AUTOPAUSE and low battery still replace the title text in their
   colours. The icon stays.
-- Icons are small PNGs, about 18 × 18, generated reproducibly by a script
-  (like `make_launcher_icon.py`), or drawn with `fillPolygon`/`fillCircle`.
-  The plan picks whichever is cheaper in memory and code.
+- **Icons are drawn** with `fillPolygon`, `fillCircle` and `fillRectangle`
+  inside a 14 × 14 box at the left inset; the title starts 4 px after it.
+  Drawing costs no resource memory and takes the page colour from `Theme`.
+- Fit, measured: the widest title, "AUTOPAUSE" (114 px), ends at x = 140;
+  with a 10-hour timer ("10:59:00", 76 px) the dot starts at x = 143. The
+  header test proves title + 3 px ≤ dot for every title.
 
 ### 3.2 Gradient rules
 
@@ -116,40 +128,83 @@ is unit-tested. A rule is drawn as about 16 segments.
 ### 3.3 SKATE (HERO kind)
 
 - **Hero value:** italic. It sits higher than today, with the unit line
-  underneath (for example "KM/H"). A field with no unit shows its title in
-  that line instead.
-  - Exact y positions come from `LayoutGeometry` and are proven by tests:
-    value above label, label above the rule, nothing overlapping.
-- **Speed lines:** three tapered dark-teal bars (`0x0E5960`, darker toward the
-  edge) on each side of the hero value, vertically centred on it. They are
-  clipped so they never touch the value: their inner end stops at the value's
-  measured left and right edges minus a gap.
+  underneath:
+  - Speed shows its unit alone ("KM/H" / "MPH"), as in the mockup.
+  - Any other field with a unit shows its title and unit ("AVG SPEED KM/H",
+    "HEART BPM"), so the four speed fields stay distinguishable.
+  - A field with no unit shows its title ("LAP TIME").
+  - Positions on 240 × 240, from `LayoutGeometry`: value centred at y = 81
+    (box 45–118), unit line at y = 133 (box 120–146), rule at 154. Tests
+    prove value above line, line above the rule, nothing overlapping.
+- **Speed lines:** three tapered dark-teal bars on each side of the hero
+  value, centred on it at offsets −16, 0 and +16 px.
+  - Each bar is four solid steps, 4 → 1 px tall (the middle bar 5 → 2),
+    from `0x0E5960` at the inner end to `0x06282B` at the screen edge.
+  - The middle bar runs from the inset to the inner end; the outer bars are
+    a third shorter, starting further in.
+  - The inner end stops **6 px** short of the value's measured edge on each
+    side (more than the 3 px ink overhang). A side shorter than 8 px is not
+    drawn, so "199.8" (206 px wide) shows no lines.
 - **Footer:** three cells. The value sits on top; the short slot label
-  underneath is coloured by field kind (§3.6).
+  underneath is coloured by field kind (§3.6). On 240 × 240 the value is
+  centred at y = 179 (box 162–197, in `FONT_NUMBER_MILD`) and the label at
+  y = 210 (box 197–223), clear of the page dots (230–236).
 - **Dividers:** yellow `0xF1C40F`.
 
 ### 3.4 STATS (DUO kind)
 
-- **Top cells:** value (upright), then the field's title, then its unit on a
-  third line (for example `33.1` / `MAX SPEED` / `KM/H`). A field with no unit
-  has no third line, and the value and title are centred instead.
-  - Needs per field: a **title** (uppercase, ≤ 108 px in `FONT_XTINY`,
-    measured) and a **unit** string, which may be empty and follows the unit
-    setting.
+- **Top cells:** value (upright, `duoList` as today), then the field's title,
+  then its unit on a third line (for example `33.1` / `MAX SPEED` / `KM/H`).
+  A field with no unit has no third line, and the value and title are
+  centred instead.
+  - Positions on 240 × 240: with a unit, value 70 (box 42–99), title 112
+    (99–125), unit 138 (125–151); without, value 83 (55–112) and title 125
+    (112–138). The region is 40–154.
   - This replaces the DUO label rule from pages-v2 §6, so "TOP" becomes
     "MAX SPEED".
+- **Titles and units** (titles measured ≤ 108 px in `FONT_XTINY`; the hero
+  line uses the same strings):
+
+  | Field | Title | Unit (km / miles) |
+  |---|---|---|
+  | Speed | SPEED | KM/H / MPH |
+  | Distance | DISTANCE | KM / MI |
+  | Heart rate | HEART | BPM |
+  | Average speed | AVG SPEED | KM/H / MPH |
+  | Push cadence | CADENCE | PUSH/MIN |
+  | Glide | GLIDE | % |
+  | Push index | PUSH IDX | — |
+  | Balance | BALANCE | L:R |
+  | Max speed | MAX SPEED | KM/H / MPH |
+  | Pace | PACE | MIN/KM / MIN/MI |
+  | Max HR | MAX HR | BPM |
+  | Average HR | AVG HR | BPM |
+  | HR zone | HR ZONE | — |
+  | Lap time | LAP TIME | — |
+  | Lap distance | LAP DIST | KM / MI |
+  | Lap average speed | LAP AVG | KM/H / MPH |
+  | Calories | CALORIES | KCAL |
+  | Time of day | CLOCK | — |
+  | Max push cadence | MAX CAD | PUSH/MIN |
+
+  "HEART RATE" (115 px), "PUSH INDEX" (114), "TIME OF DAY" (119), "MAX
+  CADENCE" (136) and "LAP DISTANCE" (136) were measured too wide.
 - **Top divider:** orange.
 - **Footer:** as on SKATE.
 
 ### 3.5 HEART
 
-- **Band:** unchanged. Zone colour, "ZONE n", and the heart rate, now in the
-  italic hero font.
-- **Zone strip:** a 6 px strip directly under the band, with five equal
-  segments in the zone colours. The current zone's segment is outlined in
-  white. Zone 0 or no reading: no outline.
-- **Footer:** Average HR and Max HR. The labels are red, with a small heart
-  icon left of each label (the cells are 112 px wide).
+- **Band:** unchanged (40–154). Zone colour, "ZONE n", and the heart rate,
+  now in the italic hero font (box 80–153).
+- **Zone strip:** a 6 px strip directly under the band (154–160), where the
+  rule would be, with five equal segments in the zone colours, 2 px apart,
+  across the inset width. The current zone's segment is outlined in white.
+  Zone 0 or no reading: no outline. The footer values start at 162, below it.
+- **Footer:** Average HR and Max HR, laid out like the other footers. The
+  labels are red, with a small heart icon (10 px) 3 px left of each label;
+  icon and label are centred together in the 112 px cell.
+- **Footer divider:** the existing grey rule, so the zone colours stay the
+  only colour on the page besides red labels.
 
 ### 3.6 Field accent colours (small-slot labels)
 
@@ -170,7 +225,12 @@ is unit-tested. A rule is drawn as about 16 segments.
 
 Fields and their ids, the nine slots and their defaults, page kinds and
 shapes, the ⚙ menu, phone settings, distance units, the layout migration,
-recording, live data, the fake data, and release isolation.
+recording, live data, the fake data, and release isolation. The page dots
+and the LAP banner stay as they are; the banner is a two-second overlay on
+the top region and is the one thing drawn over other content on purpose.
+
+The big-slot labels (`Hero*` strings and `Fields.heroLabelId`) are replaced
+by the title and unit strings above and are removed.
 
 ---
 
@@ -195,57 +255,28 @@ recording, live data, the fake data, and release isolation.
 
 ---
 
-## Appendix A — `tools/make_bmfont.py` (as used in the probe)
+## 6. Decisions taken in self-review (owner's behalf)
 
-```python
-"""Render a digits-only BMFont (.fnt text + .png) from a TTF for Connect IQ.
-Usage: make_bmfont.py FONT.ttf OUT_DIR NAME PIXEL_SIZE [VARIATION_NAME]"""
-import sys
-from PIL import Image, ImageDraw, ImageFont
+| Decision | Reason | Cost if wrong |
+|---|---|---|
+| Hero line: Speed shows its unit alone; other fields show title + unit | "KM/H" alone cannot tell speed, average, max and lap average apart | One branch in the view |
+| Titles shortened: HEART, PUSH IDX, CLOCK, MAX CAD, LAP DIST | The full names measured wider than 108 px | String changes |
+| Icons drawn, not bitmaps | No resource memory; colours from `Theme`; reused for the HEART footer hearts | Art could be finer as PNGs |
+| Header icon 14 px, GPS dot radius 3, time at `w − inset − 4` | "AUTOPAUSE" with a 10-hour timer must fit; this leaves exactly 3 px | A shorter status word |
+| Speed lines skipped when a side would be under 8 px | A stub reads as a smudge, and never touching the value matters more | — |
+| HEART footer divider stays grey | The page's colour comes from the zones | A colour constant |
+| `Hero*` labels removed | Nothing uses them after the restyle | — |
 
-ttf, out_dir, name, size = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
-variation = sys.argv[5].encode() if len(sys.argv) > 5 else None
-chars = "0123456789.:- "
-font = ImageFont.truetype(ttf, size)
-if variation:
-    font.set_variation_by_name(variation)
-pad = 2
-# Fit the line box to the digits so VCENTER centres on what is drawn.
-top = min(font.getbbox(c)[1] for c in "0123456789")
-bottom = max(font.getbbox(c)[3] for c in "0123456789")
-line_h = bottom - top + pad * 2
-ascent = line_h
-glyphs = []
-for ch in chars:
-    l, t, r, b = font.getbbox(ch)
-    adv = round(font.getlength(ch))
-    w = max(1, r - l) + pad * 2
-    h = max(1, b - t) + pad * 2
-    glyphs.append((ch, l, t, w, h, adv))
-sheet_w = sum(g[3] for g in glyphs) + len(glyphs)
-sheet_h = max(g[4] for g in glyphs)
-img = Image.new("RGBA", (sheet_w, sheet_h), (0, 0, 0, 0))
-draw = ImageDraw.Draw(img)
-x = 0
-lines = []
-for ch, l, t, w, h, adv in glyphs:
-    draw.text((x + pad - l, pad - t), ch, font=font, fill=(255, 255, 255, 255))
-    lines.append(f"char id={ord(ch)} x={x} y=0 width={w} height={h} xoffset={l - pad} yoffset={t - top} xadvance={adv} page=0 chnl=15")
-    x += w + 1
-img.save(f"{out_dir}/{name}.png")
-with open(f"{out_dir}/{name}.fnt", "w") as f:
-    f.write(f'info face="{name}" size={size} bold=1 italic=1 charset="" unicode=1 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1\n')
-    f.write(f"common lineHeight={line_h} base={ascent} scaleW={sheet_w} scaleH={sheet_h} pages=1 packed=0\n")
-    f.write(f'page id=0 file="{name}.png"\n')
-    f.write(f"chars count={len(glyphs)}\n")
-    f.write("\n".join(lines) + "\n")
-print(f"{name}: size {size}, line {line_h}, sheet {sheet_w}x{sheet_h}")
-```
+## Appendix A — `tools/make_bmfont.py`
 
-Invocation used:
+The probe's generator, extended in self-review to print the ink overhang.
+The plan carries the final file.
+
+Invocation:
 
 ```bash
-.venv/bin/python -I tools/make_bmfont.py RobotoCondensed-Italic.ttf resources/fonts heroItalic 92 "ExtraBold Italic"
+.venv/bin/python -I tools/make_bmfont.py /path/to/RobotoCondensed-Italic.ttf resources/fonts heroItalic 92 "ExtraBold Italic"
+# heroItalic: size 92, line 73, sheet 633x73, overhang left 1 right 3
 ```
 
 Download the TTF into a fresh scratch directory, not the repo, and pass its
