@@ -179,4 +179,4 @@ image. Nothing may overlap anything else; the LAP banner is the one overlay.
 | 8 | HEART, scenario `nulls` and before START (zone 0) | Zone strip shows, no outline | [ ] |
 | 9 | HEART footer | Red AVG HR / TOP HR, each after a small heart | [ ] |
 | 10 | PAUSE; scenario `low-battery` | PAUSED / BAT n% replace the title in their colours; the icon stays | [ ] |
-| 11 | Memory (File → View Memory), SKATE recording 1 min, release build if it can be sideloaded to the simulator | Peak noted here: ______ (spec: the italic font adds ~2.6 KB) | [ ] |
+| 11 | Memory on `venusq` (File → View Memory), prototype build, SKATE recording 1 min | Peak noted here: ______ . An upper bound for the release build, as in §3; the italic font itself measures 2,664 bytes (`testHeroFontMemory`) | [ ] |

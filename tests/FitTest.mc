@@ -1,6 +1,7 @@
 import Toybox.Lang;
 import Toybox.Test;
 import Toybox.Graphics;
+import Toybox.System;
 import Toybox.WatchUi;
 
 // Font choices are decided by these tests, not by eye (addendum §3.1).
@@ -187,8 +188,19 @@ function testHeaderFitsTenHourTimerAndLongestTitle(logger as Test.Logger) as Boo
     // Icon, title, GPS dot, time, left to right (restyle spec §3.1).
     var dc = FitFixtures.dc();
     var g = new LayoutGeometry.Hero(240, 240);
-    var time = Format.duration(36000000 + 59 * 60000);   // "10:59:00"
+    // The widest timer: the widest digit in every place of "HH:MM:SS", so
+    // proportional digits cannot sneak past (any session under 100 h).
+    var digit = "0";
+    for (var d = 1; d <= 9; d += 1) {
+        if (FitFixtures.width(dc, d.toString(), Fonts.HEADER) > FitFixtures.width(dc, digit, Fonts.HEADER)) {
+            digit = d.toString();
+        }
+    }
+    var time = digit + digit + ":" + digit + digit + ":" + digit + digit;
     var timeW = FitFixtures.width(dc, time, Fonts.HEADER);
+    Test.assert(timeW >= FitFixtures.width(dc, Format.duration(36000000 + 59 * 60000), Fonts.HEADER));
+    // The dot ends before the time starts.
+    Test.assert(g.headerDotX(timeW) + LayoutGeometry.GPS_DOT_R < g.headerTimeX - timeW);
     var dotLeft = g.headerDotX(timeW) - LayoutGeometry.GPS_DOT_R;
     Test.assert(Graphics.getFontHeight(Fonts.HEADER) <= LayoutGeometry.HEADER_H);
     Test.assert(LayoutGeometry.ICON_SIZE <= LayoutGeometry.HEADER_H);
@@ -295,3 +307,18 @@ function testErrorMessagesFit(logger as Test.Logger) as Boolean {
     }
     return true;
 }
+
+(:test)
+function testHeroFontMemory(logger as Test.Logger) as Boolean {
+    // Restyle spec §1: the italic font costs about 2.6 KB while loaded. Its
+    // cost is measured here; the release peak is walkthrough §9.
+    var before = System.getSystemStats().usedMemory;
+    var hero = Fonts.heroList();
+    var cost = System.getSystemStats().usedMemory - before;
+    logger.debug("hero font list: " + cost + " bytes; free " + System.getSystemStats().freeMemory
+        + " of " + System.getSystemStats().totalMemory);
+    Test.assert(hero.size() == 3);
+    Test.assert(cost < 4096);
+    return true;
+}
+
