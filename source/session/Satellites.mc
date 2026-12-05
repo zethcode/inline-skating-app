@@ -10,6 +10,13 @@ module Satellites {
 
     const KEY = "Satellites";
 
+    // The options enableLocationEvents takes (without :mode).
+    typedef Request as {
+        :acquisitionType as Position.LocationAcquisitionType,
+        :constellations as Array<Position.Constellation>,
+        :configuration as Position.Configuration
+    };
+
     const GPS         = 0;
     const GPS_GLONASS = 1;
     const GPS_GALILEO = 2;
@@ -61,16 +68,16 @@ module Satellites {
 
     // The enableLocationEvents request: `:configuration` on Connect IQ
     // 3.3.6+ where the watch supports it, `:constellations` otherwise.
-    function options(choice as Number, useConfiguration as Boolean) as Dictionary<Symbol, Object> {
+    function options(choice as Number, useConfiguration as Boolean) as Request {
         if (useConfiguration) {
             return {
                 :acquisitionType => Position.LOCATION_CONTINUOUS,
                 :configuration   => configuration(choice)
-            } as Dictionary<Symbol, Object>;
+            };
         }
         return {
             :acquisitionType => Position.LOCATION_CONTINUOUS,
             :constellations  => constellations(choice)
-        } as Dictionary<Symbol, Object>;
+        };
     }
 }

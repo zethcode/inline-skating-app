@@ -21,4 +21,10 @@ class Source {
 
     function disable() as Void {
     }
+
+    // Called when settings may have changed while no session runs (the
+    // Start screen shown again, a phone edit). LiveSource restarts GPS here
+    // if the satellites choice changed (satellites spec §3.2).
+    function applySettings() as Void {
+    }
 }

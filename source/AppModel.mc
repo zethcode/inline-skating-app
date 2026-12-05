@@ -140,6 +140,7 @@ class AppModel {
     function settingsChanged() as Void {
         if (state() == SessionState.STATE_IDLE) {
             reloadPages();
+            _source.applySettings();
         }
     }
 

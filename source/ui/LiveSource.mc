@@ -13,6 +13,7 @@ class LiveSource extends Source {
 
     private var _readings as Readings;
     private var _zones    as Array<Number>? = null;
+    private var _satellites as Number? = null;   // the choice GPS runs with
 
     function initialize() {
         Source.initialize();
@@ -21,7 +22,7 @@ class LiveSource extends Source {
 
     // GPS and HR start on the Start screen, so a fix is usually ready by START.
     function enable() as Void {
-        Position.enableLocationEvents(Position.LOCATION_CONTINUOUS, null);
+        _startGps();
         Sensor.setEnabledSensors([Sensor.SENSOR_HEARTRATE] as Array<Sensor.SensorType>);
         try {
             _zones = UserProfile.getHeartRateZones(UserProfile.HR_ZONE_SPORT_GENERIC);
@@ -30,7 +31,29 @@ class LiveSource extends Source {
         }
     }
 
+    // A new satellites choice restarts GPS; the same one leaves it alone.
+    function applySettings() as Void {
+        if (_satellites != null && Satellites.read() != _satellites) {
+            _startGps();
+        }
+    }
+
+    // GPS with the chosen satellite systems (satellites spec §2), in the form
+    // this watch's Connect IQ accepts. If the request is refused, GPS only.
+    private function _startGps() as Void {
+        var choice = Satellites.read();
+        var useConfiguration = (Position has :hasConfigurationSupport)
+            && Position.hasConfigurationSupport(Satellites.configuration(choice));
+        try {
+            Position.enableLocationEvents(Satellites.options(choice, useConfiguration), null);
+        } catch (e) {
+            Position.enableLocationEvents(Position.LOCATION_CONTINUOUS, null);
+        }
+        _satellites = choice;
+    }
+
     function disable() as Void {
+        _satellites = null;
         Position.enableLocationEvents(Position.LOCATION_DISABLE, null);
         Sensor.setEnabledSensors([] as Array<Sensor.SensorType>);
     }

@@ -44,6 +44,7 @@ class StartView extends WatchUi.View {
     // watch menu or the phone app (configurable-fields §5.1).
     function onShow() as Void {
         _model.reloadPages();
+        _model.source().applySettings();   // satellites spec §2
     }
 
     // For StartDelegate's tap handling; false until laid out.
